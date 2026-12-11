@@ -9,6 +9,10 @@ GPU main process -> studio_render.renderer.render_spec_gpu (128 spp, exact truth
 thread pool -> v1 dirty-camera post-process + JPG / mask PNG / instance PNG / metadata.jsonl.
 Seeds: train 7_100_000 + 31 i, val 7_900_000 + 43 i, preview 8_500_000 + 59 i, val_good 7_950_000 + 47 i
 (eval-only, forced defect-free) -- all disjoint from v1/v2.
+
+  --recipe v1_1   v1.1 hard-negative recipe -> datasets/aoi_v1_1, outputs/aoi_v1_1, own seeds (train 7_200_000 + 37 i,
+                  val 7_970_000 + 53 i, val_good 7_990_000 + 61 i, preview 8_600_000 + 67 i) and an extra aux/ map per
+                  sample (1-8 distractor kind, 11-15 good-surface feature; analysis only, not a training label).
 """
 
 from __future__ import annotations
@@ -44,16 +48,44 @@ DATA_ROOT = ROOT / "datasets" / "aoi_v1"
 OUT_DIR = ROOT / "outputs" / "aoi_v1"
 SEEDS = {"train": (7_100_000, 31), "val": (7_900_000, 43), "preview": (8_500_000, 59), "val_good": (7_950_000, 47)}
 SPLIT_OVERRIDES = {"val_good": {"good": True}}  # eval-only split of defect-free parts (good-part false-alarm rate)
+RECIPE = "v1"
+RECIPES = {
+    "v1": {"data": ROOT / "datasets" / "aoi_v1", "out": ROOT / "outputs" / "aoi_v1", "seeds": SEEDS, "ov": {}},
+    "v1_1": {"data": ROOT / "datasets" / "aoi_v1_1", "out": ROOT / "outputs" / "aoi_v1_1", "ov": {"recipe": "v1_1"},
+             "seeds": {"train": (7_200_000, 37), "val": (7_970_000, 53), "preview": (8_600_000, 67), "val_good": (7_990_000, 61)}},
+}
+AUX_NAMES = {1: "fabric", 2: "zip tape", 3: "zip teeth (metal)", 4: "zip teeth (plastic)", 5: "skin", 6: "glove", 7: "adh. tape",
+             8: "plastic block", 11: "engraving", 12: "laser mark", 13: "frosted", 14: "ejector mark", 15: "tool marks"}
+AUX_COL = {1: (200, 120, 60), 2: (230, 160, 40), 3: (255, 230, 120), 4: (180, 230, 90), 5: (255, 150, 150), 6: (150, 120, 255),
+           7: (120, 220, 220), 8: (170, 170, 170), 11: (60, 255, 120), 12: (60, 200, 255), 13: (255, 255, 255), 14: (255, 120, 40),
+           15: (255, 80, 220)}
+
+
+def set_recipe(name: str) -> None:
+    global RECIPE, DATA_ROOT, OUT_DIR, SEEDS
+    RECIPE = name
+    DATA_ROOT, OUT_DIR, SEEDS = RECIPES[name]["data"], RECIPES[name]["out"], RECIPES[name]["seeds"]
+
+
+def job_overrides(split: str, extra: dict[str, Any] | None = None) -> dict[str, Any] | None:
+    ov = {**RECIPES[RECIPE]["ov"], **(SPLIT_OVERRIDES.get(split) or {}), **(extra or {})}
+    return ov or None
 CLASS_COL = {1: (60, 120, 255), 2: (255, 40, 40), 3: (255, 220, 0), 4: (235, 60, 235), 5: (0, 235, 235)}
 
 
-def _save(hdr, depth, mask, inst, spec_meta, rmeta, seed, force_glare, rgb_path, mask_path, inst_path) -> dict[str, Any]:
+def _save(hdr, depth, mask, inst, spec_meta, rmeta, seed, force_glare, rgb_path, mask_path, inst_path, aux=None) -> dict[str, Any]:
     rng = np.random.default_rng(seed + 42_197)
     rgb, post = dirty_camera_postprocess(hdr, depth, mask, rng, force_harsh_glare=force_glare)
     Image.fromarray(rgb).save(rgb_path, quality=94)
     Image.fromarray(mask).save(mask_path)
     Image.fromarray(inst).save(inst_path)
     rec = {**spec_meta, **rmeta, **post}
+    if aux is not None:
+        aux_dir = mask_path.parent.parent / "aux"
+        aux_dir.mkdir(exist_ok=True)
+        Image.fromarray(aux).save(aux_dir / mask_path.name)
+        rec["aux_file"] = mask_path.name
+        rec["aux_px"] = {int(c): int((aux == c).sum()) for c in np.unique(aux) if c > 0}
     vis = []
     for d in rec["defects"]:
         px = int((inst == d["inst"]).sum())
@@ -88,6 +120,7 @@ def run_jobs(jobs, img_dir, msk_dir, inst_dir, prefix, on_done, workers=14, spp=
                 pass
             try:
                 hdr, depth, mask, inst, rmeta = render_spec_gpu(spec, resolution=1024, spp=spp)
+                aux = rmeta.pop("_aux", None)
             except Exception as exc:  # one bad scene must not kill a 400-image chunk; logged, retried on resume
                 print(f"[{prefix}] RENDER FAILED index={spec['index']} seed={spec['seed']}: {type(exc).__name__}: {str(exc)[:300]}", flush=True)
                 n_fail[0] += 1
@@ -98,7 +131,7 @@ def run_jobs(jobs, img_dir, msk_dir, inst_dir, prefix, on_done, workers=14, spp=
             m["cpu_prep_s"] = spec["cpu_prep_s"]
             i = int(spec["index"])
             paths = (img_dir / f"{prefix}_{i:05d}.jpg", msk_dir / f"{prefix}_{i:05d}.png", inst_dir / f"{prefix}_{i:05d}.png")
-            post_q.append(post_pool.submit(_save, hdr, depth, mask, inst, m, rmeta, int(spec["seed"]), spec["force_harsh_glare"], *paths))
+            post_q.append(post_pool.submit(_save, hdr, depth, mask, inst, m, rmeta, int(spec["seed"]), spec["force_harsh_glare"], *paths, aux))
             del spec
             while len(post_q) >= 8:
                 on_done(post_q.popleft().result())
@@ -133,8 +166,8 @@ def render_range(split: str, start: int, end: int, workers: int) -> None:
             except Exception:
                 pass
     base, stride = SEEDS[split]
-    jobs = [(i, base + stride * i, SPLIT_OVERRIDES.get(split)) for i in range(start, end) if i not in have]
-    print(f"=== aoi_v1 {split} [{start},{end}) todo={len(jobs)} (done {end - start - len(jobs)}) ===", flush=True)
+    jobs = [(i, base + stride * i, job_overrides(split)) for i in range(start, end) if i not in have]
+    print(f"=== aoi_{RECIPE} {split} [{start},{end}) todo={len(jobs)} (done {end - start - len(jobs)}) ===", flush=True)
     if not jobs:
         return
     with meta_path.open("a", encoding="utf-8") as fh:
@@ -234,11 +267,14 @@ def run_preview(workers: int) -> None:
     for d in dirs:
         d.mkdir(parents=True, exist_ok=True)
     b0, st = SEEDS["preview"]
-    jobs = [(i, b0 + st * i, ov) for i, ov in enumerate(PREVIEW)]
+    jobs = [(i, b0 + st * i, job_overrides("preview", ov)) for i, ov in enumerate(PREVIEW_V11 if RECIPE == "v1_1" else PREVIEW)]
     recs: dict[int, dict[str, Any]] = {}
     run_jobs(jobs, *dirs, "preview", lambda r: recs.__setitem__(int(r["index"]), r), workers=workers)
     (base / "preview_meta.json").write_text(json.dumps([recs[i] for i in sorted(recs)], indent=2, ensure_ascii=False), encoding="utf-8")
-    make_preview_sheet(base, [recs[i] for i in sorted(recs)], OUT_DIR / "aoi_20_samples_preview.jpg")
+    if RECIPE == "v1_1":
+        make_preview_sheet_v11(base, [recs[i] for i in sorted(recs)], OUT_DIR / "aoi_v1_1_20_samples_preview.jpg")
+    else:
+        make_preview_sheet(base, [recs[i] for i in sorted(recs)], OUT_DIR / "aoi_20_samples_preview.jpg")
 
 
 def make_preview_sheet(base: Path, recs: list[dict[str, Any]], out_path: Path) -> None:
@@ -283,6 +319,108 @@ def make_preview_sheet(base: Path, recs: list[dict[str, Any]], out_path: Path) -
         d.text((x + 2 * cell + 12, y + 4), f"zoom x{cell / win:.1f}", fill=(255, 255, 255), font=fc)
         d.rectangle([x, y + cell, x + cw, y + cell + cap], fill=(30, 34, 42))
         d.text((x + 4, y + cell + 4), _caption(r), fill=(228, 234, 244), font=fc)
+    sheet.save(assert_inside_synthlab(out_path), quality=92)
+    print(f"preview sheet -> {out_path}", flush=True)
+
+
+PREVIEW_V11: list[dict[str, Any]] = [
+    dict(base="step_ykk_u50", good=True, good_features=["engraving"], distractors=["fingers"], cam_mode="full", wide=True, bg_kind="wood"),
+    dict(base="step_ykk_u50", defects=["scratch"], good_features=["engraving"], distractors=["chain"], cam_mode="full", wide=True, bg_kind="board"),
+    dict(base="step_ykk_u50", good=True, good_features=["engraving", "frosted"], distractors=["fabric"], cam_mode="closeup", bg_kind="wood"),
+    dict(base="cnc_flange_plate_02", defects=["pinhole_pits"], good_features=["lasermark", "toolmarks"], distractors=["tape"], cam_mode="full", bg_kind="bench"),
+    dict(base="diecast_bracket_00", good=True, good_features=["ejector", "engraving"], distractors=["fingers"], cam_mode="full", wide=True, bg_kind="conveyor"),
+    dict(base="turned_hub_01", defects=["stain"], good_features=["toolmarks"], distractors=["fabric", "fingers"], cam_mode="full", bg_kind="wood"),
+    dict(base="cnc_stepped_block_01", defects=["chip"], good_features=["lasermark"], distractors=["block", "tape"], cam_mode="full", bg_kind="conveyor"),
+    dict(base="step_ykk_u50", defects=["dent", "stain"], distractors=["chain", "fabric"], cam_mode="full", wide=True, bg_kind="wood"),
+    dict(base="cnc_flange_plate_04", good=True, good_features=["toolmarks", "engraving"], cam_mode="closeup", bg_kind="bench"),
+    dict(base="diecast_bracket_02", defects=["burr"], good_features=["ejector"], distractors=["fingers", "chain"], cam_mode="oblique", bg_kind="board"),
+    dict(base="step_diamond_knurl", defects=["scratch", "pinhole_pits"], distractors=["fingers"], cam_mode="full", wide=True, bg_kind="bench"),
+    dict(base="cnc_flange_plate_00", good=True, good_features=["lasermark"], cam_mode="closeup", bg_kind="conveyor"),
+    dict(base="step_arc_ribs", defects=["blister"], distractors=["fabric", "tape"], cam_mode="full", bg_kind="board_bright"),
+    dict(base="turned_hub_03", good=True, good_features=["frosted", "toolmarks"], distractors=["fingers"], cam_mode="full", wide=True, bg_kind="wood"),
+    dict(base="step_ykk_u50", defects=["chip"], good_features=["engraving"], distractors=["fingers", "fabric"], cam_mode="full", wide=True, bg_kind="board"),
+    dict(base="cnc_stepped_block_03", good=True, good_features=["engraving", "lasermark"], distractors=["chain"], cam_mode="full", bg_kind="conveyor"),
+    dict(base="diecast_bracket_04", defects=["scratch", "dent"], good_features=["ejector"], distractors=["block"], cam_mode="full", bg_kind="bench"),
+    dict(base="step_hex_dots", defects=["stain"], distractors=["fingers", "tape"], cam_mode="full", wide=True, bg_kind="conveyor"),
+    dict(base="step_ykk_u50", good=True, good_features=["engraving"], distractors=["chain", "fingers"], cam_mode="oblique", bg_kind="wood"),
+    dict(base="cnc_flange_plate_01", defects=["burr", "scratch"], good_features=["engraving"], distractors=["fabric"], cam_mode="full", bg_kind="board"),
+]
+
+
+def aux_vis(rgb: np.ndarray, aux: np.ndarray) -> np.ndarray:
+    out = rgb.astype(np.float32) * 0.45
+    for c, col in AUX_COL.items():
+        m = aux == c
+        if m.any():
+            out[m] = out[m] * 0.4 + np.array(col, np.float32) * 0.6
+    out = np.clip(out, 0, 255).astype(np.uint8)
+    for c in range(11, 16):
+        m = (aux == c).astype(np.uint8)
+        if m.any():
+            cs, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+            cv2.drawContours(out, cs, -1, AUX_COL[c], 2, cv2.LINE_AA)
+    return out
+
+
+def make_preview_sheet_v11(base: Path, recs: list[dict[str, Any]], out_path: Path) -> None:
+    cell, cap, pad, cols = 300, 24, 8, 2
+    head = 112
+    cw = 4 * cell + 3 * 4
+    W = cols * (cw + pad) + pad
+    rows = (len(recs) + cols - 1) // cols
+    H = head + rows * (cell + cap + pad) + pad
+    sheet = Image.new("RGB", (W, H), (16, 18, 22))
+    d = ImageDraw.Draw(sheet)
+    d.text((pad, 6), "metal_aoi_defect v1.1 recipe | 20-sample preview: synthetic photo | exact GT | hard-negative map | 4x zoom",
+           fill=(244, 247, 252), font=font(22, True))
+    d.text((pad, 40), "GT overlay: blue tint = good_metal, red scratch, yellow dent_pit, magenta burr_chip, cyan stain_blister; distractors are class 0 "
+           "(untinted), good-surface features stay good_metal.", fill=(190, 200, 214), font=font(14))
+    leg = ", ".join(f"{AUX_NAMES[c]}" for c in sorted(AUX_NAMES))
+    d.text((pad, 62), f"Hard-negative map (analysis only, not a label): filled = distractor kinds, outlined = good-surface features ({leg}).",
+           fill=(190, 200, 214), font=font(14))
+    x0 = pad
+    for c in sorted(AUX_NAMES):
+        d.rectangle([x0, 86, x0 + 14, 100], fill=AUX_COL[c])
+        d.text((x0 + 18, 84), AUX_NAMES[c], fill=(220, 226, 236), font=font(13))
+        x0 += 30 + int(d.textlength(AUX_NAMES[c], font=font(13)))
+    fc = font(13)
+    for k, r in enumerate(recs):
+        rgb = np.array(Image.open(base / "images" / r["rgb_file"]).convert("RGB"))
+        msk = np.array(Image.open(base / "masks" / r["mask_file"]))
+        ins = np.array(Image.open(base / "inst" / r["inst_file"]))
+        aux = np.array(Image.open(base / "aux" / r["aux_file"])) if r.get("aux_file") else np.zeros_like(msk)
+        if ins.max() > 0:
+            cx, cy, win = defect_zoom_box(ins, msk)
+        else:
+            gf = (aux >= 11).astype(np.uint8)
+            if gf.any():
+                ys, xs = np.nonzero(gf)
+                win = int(np.clip(max(np.ptp(xs), np.ptp(ys)) * 1.3 + 24, 96, 512))
+                cx, cy = int((xs.min() + xs.max()) // 2), int((ys.min() + ys.max()) // 2)
+            else:
+                cx, cy, win = defect_zoom_box(ins, msk)
+        zoom = cv2.resize(crop_sq(rgb, cx, cy, win), (cell, cell), interpolation=cv2.INTER_NEAREST if win <= cell else cv2.INTER_AREA)
+        zmask = cv2.resize(crop_sq(msk, cx, cy, win), (cell, cell), interpolation=cv2.INTER_NEAREST)
+        for c in (2, 3, 4, 5):
+            mm = (zmask == c).astype(np.uint8)
+            if mm.any():
+                cs, _ = cv2.findContours(mm, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+                cv2.drawContours(zoom, cs, -1, CLASS_COL[c], 1, cv2.LINE_AA)
+        x = pad + (k % cols) * (cw + pad)
+        y = head + (k // cols) * (cell + cap + pad)
+        full = rgb.copy()
+        cv2.rectangle(full, (int(cx - win / 2), int(cy - win / 2)), (int(cx + win / 2), int(cy + win / 2)), (255, 255, 255), 6)
+        sheet.paste(Image.fromarray(full).resize((cell, cell), Image.LANCZOS), (x, y))
+        sheet.paste(Image.fromarray(overlay(rgb, msk)).resize((cell, cell), Image.LANCZOS), (x + cell + 4, y))
+        sheet.paste(Image.fromarray(aux_vis(rgb, aux)).resize((cell, cell), Image.LANCZOS), (x + 2 * cell + 8, y))
+        sheet.paste(Image.fromarray(zoom), (x + 3 * cell + 12, y))
+        d.text((x + 3 * cell + 16, y + 4), f"zoom x{cell / win:.1f}", fill=(255, 255, 255), font=fc)
+        d.rectangle([x, y + cell, x + cw, y + cell + cap], fill=(30, 34, 42))
+        gfs = "+".join(g["type"] for g in r.get("good_features", [])) or "-"
+        dis = "+".join(k_ for k_, v in r.get("distractor_flags", {}).items() if v) or "-"
+        ds = ",".join(f"{dd['type']}{'' if dd['visible_px'] else '(hid)'}" for dd in r["defects"]) or "GOOD"
+        d.text((x + 4, y + cell + 4), f"#{r['index']:02d} {r['base']} | {r['camera']['mode']}{' wide' if r.get('wide_view') else ''} "
+               f"{r['camera']['mm_per_px_1024'] * 1000:.0f}um/px | def: {ds} | good feat: {gfs} | distractors: {dis}", fill=(228, 234, 244), font=fc)
     sheet.save(assert_inside_synthlab(out_path), quality=92)
     print(f"preview sheet -> {out_path}", flush=True)
 
@@ -363,7 +501,9 @@ def main() -> None:
     ap.add_argument("--start", type=int, default=0)
     ap.add_argument("--end", type=int, default=0)
     ap.add_argument("--workers", type=int, default=14)
+    ap.add_argument("--recipe", choices=list(RECIPES), default="v1")
     a = ap.parse_args()
+    set_recipe(a.recipe)
     if a.uvtest:
         run_uvtest()
     if a.preview:

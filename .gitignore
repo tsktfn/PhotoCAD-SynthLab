@@ -29,9 +29,10 @@ outputs/**/_dev/
 outputs/gate1/samples/
 outputs/**/showcase_samples/
 
-# --- logs: keep the AOI v1 run logs as evidence, ignore the rest ---
+# --- logs: keep the AOI v1 / v1.1 run logs as evidence, ignore the rest ---
 logs/*
 !logs/aoi_v1/
+!logs/aoi_v1_1/
 
 # --- OS / editor ---
 Thumbs.db

@@ -1,0 +1,24 @@
+[gpu0_locked] resource=gpu0_train label=synthlab_aoi_v1_1 wait=7200s CUDA_VISIBLE_DEVICES=0 :: trainers/finetune_aoi_v11.py --eval-only
+GPU 0: NVIDIA RTX PRO 6000 Blackwell Workstation Edition | train 1050+700 | val 150+150 | epochs 12
+init from checkpoints\aoi_v1\metal_aoi_defect_v1.pt (v1.0 best epoch 23): {'loaded': 'aoi_state_dict'}
+
+best epoch 10 (score 0.7814); final per-set evaluation of v1.1 and v1.0
+  v1.1 on v1_val: mIoUd4=0.8147 recall=0.8142 image={'good_images': 19, 'good_part_fpr@8px': 0.0526, 'good_part_fpr@25px': 0.0526, 'good_part_fpr@64px': 0.0526, 'defect_images': 131, 'defect_image_recall': 0.9389, 'false_defect_components_per_image(>=8px)': 0.0733}
+  v1.1 on v1_val_good: mIoUd4=0.0 recall=None image={'good_images': 100, 'good_part_fpr@8px': 0.04, 'good_part_fpr@25px': 0.04, 'good_part_fpr@64px': 0.02, 'defect_images': 0, 'defect_image_recall': 0.0, 'false_defect_components_per_image(>=8px)': 0.04}
+  v1.1 on v11_val: mIoUd4=0.7277 recall=0.7473 image={'good_images': 34, 'good_part_fpr@8px': 0.3235, 'good_part_fpr@25px': 0.2353, 'good_part_fpr@64px': 0.2353, 'defect_images': 116, 'defect_image_recall': 0.8793, 'false_defect_components_per_image(>=8px)': 0.3333}
+  v1.1 on v11_val_good: mIoUd4=0.0 recall=None image={'good_images': 100, 'good_part_fpr@8px': 0.14, 'good_part_fpr@25px': 0.13, 'good_part_fpr@64px': 0.1, 'defect_images': 0, 'defect_image_recall': 0.0, 'false_defect_components_per_image(>=8px)': 0.6}
+latency v1.1: {'bf16_1024_ms': 42.15, 'fp32_1024_ms': 56.58, 'end_to_end_bf16_1024_ms_median': 43.4, 'device': 'NVIDIA RTX PRO 6000 Blackwell Workstation Edition'}
+E:\PhotoCAD-SynthLab\trainers\aoi_model.py:42: TracerWarning: Converting a tensor to a Python boolean might cause the trace to be incorrect. We can't record the data flow of Python values, so this value will be treated as a constant in the future. This means that the trace might not generalize to other inputs!
+  x_in = F.pad(x, (0, pad_w, 0, pad_h), mode="reflect") if (pad_h or pad_w) else x
+E:\PhotoCAD-SynthLab\.venv\Lib\site-packages\transformers\models\dinov2\modeling_dinov2.py:62: TracerWarning: Converting a tensor to a Python boolean might cause the trace to be incorrect. We can't record the data flow of Python values, so this value will be treated as a constant in the future. This means that the trace might not generalize to other inputs!
+  if num_channels != self.num_channels:
+E:\PhotoCAD-SynthLab\.venv\Lib\site-packages\transformers\integrations\sdpa_attention.py:149: TracerWarning: Converting a tensor to a Python boolean might cause the trace to be incorrect. We can't record the data flow of Python values, so this value will be treated as a constant in the future. This means that the trace might not generalize to other inputs!
+  is_causal = q_length > 1 and attention_mask is None and is_causal
+E:\PhotoCAD-SynthLab\trainers\aoi_model.py:58: TracerWarning: Converting a tensor to a Python boolean might cause the trace to be incorrect. We can't record the data flow of Python values, so this value will be treated as a constant in the future. This means that the trace might not generalize to other inputs!
+  if pad_h or pad_w:
+onnx: {'path': 'E:\\PhotoCAD-SynthLab\\checkpoints\\aoi_v1_1\\metal_aoi_defect_v1_1.onnx', 'bytes': 362729309, 'opset': 17, 'exporter': 'torchscript (dynamo=False)', 'input': 'image float32 [N,3,1024,1024] ImageNet-normalised RGB', 'output': 'logits float32 [N,6,1024,1024]', 'export_s': 3.4, 'onnx_checker': 'ok'}
+  v1.0 on v11_val: mIoUd4=0.6357 recall=0.7473 image={'good_images': 34, 'good_part_fpr@8px': 0.5294, 'good_part_fpr@25px': 0.5, 'good_part_fpr@64px': 0.4706, 'defect_images': 116, 'defect_image_recall': 0.8879, 'false_defect_components_per_image(>=8px)': 1.3467}
+  v1.0 on v11_val_good: mIoUd4=0.0 recall=None image={'good_images': 100, 'good_part_fpr@8px': 0.5, 'good_part_fpr@25px': 0.49, 'good_part_fpr@64px': 0.46, 'defect_images': 0, 'defect_image_recall': 0.0, 'false_defect_components_per_image(>=8px)': 2.01}
+  v1.0 on v1_val: mIoUd4=0.8161 recall=0.8172 image={'good_images': 19, 'good_part_fpr@8px': 0.1579, 'good_part_fpr@25px': 0.0526, 'good_part_fpr@64px': 0.0, 'defect_images': 131, 'defect_image_recall': 0.9389, 'false_defect_components_per_image(>=8px)': 0.1067}
+  v1.0 on v1_val_good: mIoUd4=0.0 recall=None image={'good_images': 100, 'good_part_fpr@8px': 0.08, 'good_part_fpr@25px': 0.06, 'good_part_fpr@64px': 0.04, 'defect_images': 0, 'defect_image_recall': 0.0, 'false_defect_components_per_image(>=8px)': 0.09}
+DONE

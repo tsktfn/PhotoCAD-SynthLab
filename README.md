@@ -25,6 +25,7 @@ STEP / CAD ──► 1 recipes_geom ──► 2 studio_render ──► 3 traine
 | `pulltab_optical` | v1.0 | accepted_with_caveats | 5-class pull-tab optical structure | val mIoU 0.9792, BF1 0.9852; Gate 3 conditional GO |
 | `pulltab_optical` | v2.0 | accepted_with_caveats | same, dirty-scene robust | v2 val mIoU 0.9755; real-photo background FP 1.71 M px → 0 |
 | `metal_aoi_defect` | v1.0 | candidate | 6-class metal-surface AOI defects | val defect mIoU 0.816, instance recall@20 82.9%, good-part FPR@25px 5.9% (119 parts), 42.3 ms bf16 @1024 — `outputs/aoi_v1/AOI_V1_REPORT.md` |
+| `metal_aoi_defect` | **v1.1** | candidate (recommended) | same classes and I/O, hard-negative robust | v1 val defect mIoU 0.815 (unchanged); hard-negative good parts FPR@25px 49% → 13%; real-photo false components 64 → 17 — `outputs/aoi_v1_1/AOI_V1_1_REPORT.md` |
 
 ```powershell
 .venv\Scripts\python.exe model_registry\registry.py list
@@ -97,6 +98,41 @@ New models write only to new places: `datasets/<recipe>_vN/`, `checkpoints/<mode
 
 `render_all.py` renders 1,050 train + 150 val images, plus 100 defect-free eval-only parts. It runs in chunks of up to
 400, each a separate locked subprocess, and can be resumed.
+
+## metal_aoi_defect v1.1 — hard negatives, reproduce
+
+v1.1 is the same recipe with `--recipe v1_1`. It adds distractors (fingers and gloves, fabric, zipper chains, tape,
+plastic blocks), labelled background. It also adds intended surface features (engravings, laser marks, frosted zones,
+ejector marks, tool marks), labelled good_metal. The v1 random streams are untouched. The model is fine-tuned from
+v1.0 on v1 + v1.1 train (1,750 images, 12 epochs, about 16 min).
+
+```powershell
+.venv\Scripts\python.exe tools\gpu0_locked.py --label synthlab_aoi_v1_1 -- recipes_geom/step_aoi_defect/generate.py --recipe v1_1 --preview
+```
+
+```powershell
+.venv\Scripts\python.exe recipes_geom\step_aoi_defect\render_all.py --recipe v1_1
+```
+
+```powershell
+.venv\Scripts\python.exe tools\gpu0_locked.py --label synthlab_aoi_v1_1 -- trainers/finetune_aoi_v11.py --epochs 12
+```
+
+```powershell
+.venv\Scripts\python.exe eval_gates\aoi_v11_compare.py
+```
+
+```powershell
+.venv\Scripts\python.exe tools\gpu0_locked.py --label synthlab_aoi_v1_1 -- eval_gates/gate3_compare.py
+```
+
+```powershell
+.venv\Scripts\python.exe tools\register_aoi_v11.py
+```
+
+`render_all.py --recipe v1_1` renders 700 train + 150 val + 100 defect-free images into `datasets/aoi_v1_1/`. It also
+writes an `aux/` map per image that marks which hard negative each pixel belongs to. This map is used for analysis only,
+never for training.
 
 ## Adding the next model
 

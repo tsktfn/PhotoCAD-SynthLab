@@ -1,0 +1,1531 @@
+{
+  "model_id": "metal_aoi_defect",
+  "version": "v1.1",
+  "init_from": "checkpoints\\aoi_v1\\metal_aoi_defect_v1.pt",
+  "train_images": {
+    "aoi_v1/train": 1050,
+    "aoi_v1_1/train": 700
+  },
+  "selection_val": "aoi_v1/val + aoi_v1_1/val (300)",
+  "epochs": 12,
+  "best_epoch": 10,
+  "best_select_score": 0.7814,
+  "selection": "max 0.5 x mIoU_defect4 + 0.5 x mean per-class instance recall@20 (1-px tol) on v1 val + v1.1 val",
+  "optimizer": "AdamW backbone 1e-05 / head 0.00015, wd 1e-2, 0.3-epoch warm-up + cosine to 4 %, bf16, clip 1.0",
+  "loss": "same as v1.0 (IndustrialMetalSegLoss, boundary-weighted focal CE + soft Dice)",
+  "train_input": "672x672 native-res crops (75 % defect-instance focused), batch 10",
+  "train_duration_min": 15.47,
+  "gpu0_peak_vram_mib": 29465,
+  "inference_latency": {
+    "bf16_1024_ms": 42.15,
+    "fp32_1024_ms": 56.58,
+    "end_to_end_bf16_1024_ms_median": 43.4,
+    "device": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+  },
+  "onnx_export": {
+    "path": "E:\\PhotoCAD-SynthLab\\checkpoints\\aoi_v1_1\\metal_aoi_defect_v1_1.onnx",
+    "bytes": 362729309,
+    "opset": 17,
+    "exporter": "torchscript (dynamo=False)",
+    "input": "image float32 [N,3,1024,1024] ImageNet-normalised RGB",
+    "output": "logits float32 [N,6,1024,1024]",
+    "export_s": 3.4,
+    "onnx_checker": "ok"
+  },
+  "checkpoint_pt": "E:\\PhotoCAD-SynthLab\\checkpoints\\aoi_v1_1\\metal_aoi_defect_v1_1.pt",
+  "v11_metrics": {
+    "v1_val": {
+      "n_images": 150,
+      "per_class_iou": {
+        "background": 0.9932,
+        "good_metal": 0.9914,
+        "scratch": 0.741,
+        "dent_pit": 0.7899,
+        "burr_chip": 0.7715,
+        "stain_blister": 0.9565
+      },
+      "per_class_pixel_recall": {
+        "background": 0.9943,
+        "good_metal": 0.9982,
+        "scratch": 0.8409,
+        "dent_pit": 0.8709,
+        "burr_chip": 0.8687,
+        "stain_blister": 0.9786
+      },
+      "per_class_pixel_precision": {
+        "background": 0.9988,
+        "good_metal": 0.9931,
+        "scratch": 0.8619,
+        "dent_pit": 0.8947,
+        "burr_chip": 0.8733,
+        "stain_blister": 0.9769
+      },
+      "mIoU_all6": 0.8739,
+      "mIoU_defect4": 0.8147,
+      "good_metal_fp_rate": 0.00044,
+      "background_fp_rate": 1e-06,
+      "confusion_matrix_rows_gt_cols_pred": [
+        [
+          82959540,
+          471934,
+          14,
+          2,
+          78,
+          28
+        ],
+        [
+          98564,
+          73056595,
+          11917,
+          5230,
+          4655,
+          10373
+        ],
+        [
+          25,
+          16529,
+          87462,
+          0,
+          0,
+          0
+        ],
+        [
+          1332,
+          7095,
+          0,
+          58095,
+          34,
+          154
+        ],
+        [
+          22,
+          3136,
+          2084,
+          17,
+          34795,
+          0
+        ],
+        [
+          0,
+          7905,
+          0,
+          1588,
+          282,
+          446915
+        ]
+      ],
+      "image_level": {
+        "good_images": 19,
+        "good_part_fpr@8px": 0.0526,
+        "good_part_fpr@25px": 0.0526,
+        "good_part_fpr@64px": 0.0526,
+        "defect_images": 131,
+        "defect_image_recall": 0.9389,
+        "false_defect_components_per_image(>=8px)": 0.0733
+      },
+      "instance": {
+        "all": {
+          "n": 210,
+          "recall@20_tol1": 0.819,
+          "recall@50": 0.7381,
+          "recall_any_defect@20": 0.8476
+        },
+        "per_class": {
+          "scratch": {
+            "n": 79,
+            "recall@20_tol1": 0.8228,
+            "recall@50": 0.7342,
+            "recall_any_defect@20": 0.8228
+          },
+          "dent_pit": {
+            "n": 51,
+            "recall@20_tol1": 0.8431,
+            "recall@50": 0.7647,
+            "recall_any_defect@20": 0.8431
+          },
+          "burr_chip": {
+            "n": 36,
+            "recall@20_tol1": 0.75,
+            "recall@50": 0.6111,
+            "recall_any_defect@20": 0.7778
+          },
+          "stain_blister": {
+            "n": 44,
+            "recall@20_tol1": 0.8409,
+            "recall@50": 0.8182,
+            "recall_any_defect@20": 0.9545
+          }
+        },
+        "per_size": {
+          "tiny<64px": {
+            "n": 38,
+            "recall@20_tol1": 0.5,
+            "recall@50": 0.3947,
+            "recall_any_defect@20": 0.5263
+          },
+          "small64-400px": {
+            "n": 83,
+            "recall@20_tol1": 0.8193,
+            "recall@50": 0.7108,
+            "recall_any_defect@20": 0.8675
+          },
+          "large>400px": {
+            "n": 89,
+            "recall@20_tol1": 0.9551,
+            "recall@50": 0.9101,
+            "recall_any_defect@20": 0.9663
+          }
+        },
+        "per_class_size": {
+          "scratch": {
+            "tiny<64px": {
+              "n": 12,
+              "recall@20_tol1": 0.5,
+              "recall@50": 0.4167,
+              "recall_any_defect@20": 0.5
+            },
+            "small64-400px": {
+              "n": 36,
+              "recall@20_tol1": 0.8333,
+              "recall@50": 0.6944,
+              "recall_any_defect@20": 0.8333
+            },
+            "large>400px": {
+              "n": 31,
+              "recall@20_tol1": 0.9355,
+              "recall@50": 0.9032,
+              "recall_any_defect@20": 0.9355
+            }
+          },
+          "dent_pit": {
+            "tiny<64px": {
+              "n": 14,
+              "recall@20_tol1": 0.5,
+              "recall@50": 0.4286,
+              "recall_any_defect@20": 0.5
+            },
+            "small64-400px": {
+              "n": 20,
+              "recall@20_tol1": 1.0,
+              "recall@50": 0.9,
+              "recall_any_defect@20": 1.0
+            },
+            "large>400px": {
+              "n": 17,
+              "recall@20_tol1": 0.9412,
+              "recall@50": 0.8824,
+              "recall_any_defect@20": 0.9412
+            }
+          },
+          "burr_chip": {
+            "tiny<64px": {
+              "n": 10,
+              "recall@20_tol1": 0.6,
+              "recall@50": 0.4,
+              "recall_any_defect@20": 0.6
+            },
+            "small64-400px": {
+              "n": 16,
+              "recall@20_tol1": 0.75,
+              "recall@50": 0.625,
+              "recall_any_defect@20": 0.75
+            },
+            "large>400px": {
+              "n": 10,
+              "recall@20_tol1": 0.9,
+              "recall@50": 0.8,
+              "recall_any_defect@20": 1.0
+            }
+          },
+          "stain_blister": {
+            "tiny<64px": {
+              "n": 2,
+              "recall@20_tol1": 0.0,
+              "recall@50": 0.0,
+              "recall_any_defect@20": 0.5
+            },
+            "small64-400px": {
+              "n": 11,
+              "recall@20_tol1": 0.5455,
+              "recall@50": 0.5455,
+              "recall_any_defect@20": 0.9091
+            },
+            "large>400px": {
+              "n": 31,
+              "recall@20_tol1": 1.0,
+              "recall@50": 0.9677,
+              "recall_any_defect@20": 1.0
+            }
+          }
+        },
+        "mean_class_recall@20_tol1": 0.8142
+      },
+      "loss": 0.192
+    },
+    "v1_val_good": {
+      "n_images": 100,
+      "per_class_iou": {
+        "background": 0.9954,
+        "good_metal": 0.9952,
+        "scratch": 0.0,
+        "dent_pit": 0.0,
+        "burr_chip": 0.0,
+        "stain_blister": 0.0
+      },
+      "per_class_pixel_recall": {
+        "background": 0.9963,
+        "good_metal": 0.999,
+        "scratch": 0.0,
+        "dent_pit": 0.0,
+        "burr_chip": 0.0,
+        "stain_blister": 0.0
+      },
+      "per_class_pixel_precision": {
+        "background": 0.9991,
+        "good_metal": 0.9962,
+        "scratch": 0.0,
+        "dent_pit": 0.0,
+        "burr_chip": 0.0,
+        "stain_blister": 0.0
+      },
+      "mIoU_all6": 0.9953,
+      "mIoU_defect4": 0.0,
+      "good_metal_fp_rate": 1.8e-05,
+      "background_fp_rate": 2e-06,
+      "confusion_matrix_rows_gt_cols_pred": [
+        [
+          53185408,
+          196210,
+          96,
+          0,
+          0,
+          5
+        ],
+        [
+          49533,
+          51425419,
+          928,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "image_level": {
+        "good_images": 100,
+        "good_part_fpr@8px": 0.04,
+        "good_part_fpr@25px": 0.04,
+        "good_part_fpr@64px": 0.02,
+        "defect_images": 0,
+        "defect_image_recall": 0.0,
+        "false_defect_components_per_image(>=8px)": 0.04
+      },
+      "loss": 0.2073
+    },
+    "v11_val": {
+      "n_images": 150,
+      "per_class_iou": {
+        "background": 0.9961,
+        "good_metal": 0.9925,
+        "scratch": 0.6655,
+        "dent_pit": 0.8619,
+        "burr_chip": 0.7366,
+        "stain_blister": 0.6467
+      },
+      "per_class_pixel_recall": {
+        "background": 0.9969,
+        "good_metal": 0.997,
+        "scratch": 0.7336,
+        "dent_pit": 0.9696,
+        "burr_chip": 0.8985,
+        "stain_blister": 0.9619
+      },
+      "per_class_pixel_precision": {
+        "background": 0.9991,
+        "good_metal": 0.9955,
+        "scratch": 0.8775,
+        "dent_pit": 0.8858,
+        "burr_chip": 0.8034,
+        "stain_blister": 0.6637
+      },
+      "mIoU_all6": 0.8165,
+      "mIoU_defect4": 0.7277,
+      "good_metal_fp_rate": 0.001865,
+      "background_fp_rate": 4e-06,
+      "confusion_matrix_rows_gt_cols_pred": [
+        [
+          87737991,
+          268299,
+          3,
+          0,
+          136,
+          171
+        ],
+        [
+          77477,
+          68621351,
+          10846,
+          14128,
+          6218,
+          97161
+        ],
+        [
+          0,
+          28242,
+          77811,
+          0,
+          8,
+          0
+        ],
+        [
+          0,
+          3336,
+          0,
+          112018,
+          0,
+          178
+        ],
+        [
+          51,
+          3012,
+          0,
+          82,
+          27853,
+          0
+        ],
+        [
+          0,
+          6924,
+          11,
+          226,
+          455,
+          192412
+        ]
+      ],
+      "image_level": {
+        "good_images": 34,
+        "good_part_fpr@8px": 0.3235,
+        "good_part_fpr@25px": 0.2353,
+        "good_part_fpr@64px": 0.2353,
+        "defect_images": 116,
+        "defect_image_recall": 0.8793,
+        "false_defect_components_per_image(>=8px)": 0.3333
+      },
+      "instance": {
+        "all": {
+          "n": 186,
+          "recall@20_tol1": 0.7581,
+          "recall@50": 0.7043,
+          "recall_any_defect@20": 0.8065
+        },
+        "per_class": {
+          "scratch": {
+            "n": 55,
+            "recall@20_tol1": 0.8,
+            "recall@50": 0.6909,
+            "recall_any_defect@20": 0.8
+          },
+          "dent_pit": {
+            "n": 49,
+            "recall@20_tol1": 0.8367,
+            "recall@50": 0.8367,
+            "recall_any_defect@20": 0.8776
+          },
+          "burr_chip": {
+            "n": 39,
+            "recall@20_tol1": 0.5385,
+            "recall@50": 0.4615,
+            "recall_any_defect@20": 0.6154
+          },
+          "stain_blister": {
+            "n": 43,
+            "recall@20_tol1": 0.814,
+            "recall@50": 0.7907,
+            "recall_any_defect@20": 0.907
+          }
+        },
+        "per_size": {
+          "tiny<64px": {
+            "n": 30,
+            "recall@20_tol1": 0.3,
+            "recall@50": 0.2333,
+            "recall_any_defect@20": 0.4333
+          },
+          "small64-400px": {
+            "n": 76,
+            "recall@20_tol1": 0.75,
+            "recall@50": 0.6711,
+            "recall_any_defect@20": 0.8026
+          },
+          "large>400px": {
+            "n": 80,
+            "recall@20_tol1": 0.9375,
+            "recall@50": 0.9125,
+            "recall_any_defect@20": 0.95
+          }
+        },
+        "per_class_size": {
+          "scratch": {
+            "tiny<64px": {
+              "n": 4,
+              "recall@20_tol1": 0.75,
+              "recall@50": 0.75,
+              "recall_any_defect@20": 0.75
+            },
+            "small64-400px": {
+              "n": 30,
+              "recall@20_tol1": 0.8,
+              "recall@50": 0.6333,
+              "recall_any_defect@20": 0.8
+            },
+            "large>400px": {
+              "n": 21,
+              "recall@20_tol1": 0.8095,
+              "recall@50": 0.7619,
+              "recall_any_defect@20": 0.8095
+            }
+          },
+          "dent_pit": {
+            "tiny<64px": {
+              "n": 9,
+              "recall@20_tol1": 0.4444,
+              "recall@50": 0.4444,
+              "recall_any_defect@20": 0.4444
+            },
+            "small64-400px": {
+              "n": 20,
+              "recall@20_tol1": 0.85,
+              "recall@50": 0.85,
+              "recall_any_defect@20": 0.95
+            },
+            "large>400px": {
+              "n": 20,
+              "recall@20_tol1": 1.0,
+              "recall@50": 1.0,
+              "recall_any_defect@20": 1.0
+            }
+          },
+          "burr_chip": {
+            "tiny<64px": {
+              "n": 14,
+              "recall@20_tol1": 0.1429,
+              "recall@50": 0.0,
+              "recall_any_defect@20": 0.3571
+            },
+            "small64-400px": {
+              "n": 13,
+              "recall@20_tol1": 0.5385,
+              "recall@50": 0.4615,
+              "recall_any_defect@20": 0.5385
+            },
+            "large>400px": {
+              "n": 12,
+              "recall@20_tol1": 1.0,
+              "recall@50": 1.0,
+              "recall_any_defect@20": 1.0
+            }
+          },
+          "stain_blister": {
+            "tiny<64px": {
+              "n": 3,
+              "recall@20_tol1": 0.0,
+              "recall@50": 0.0,
+              "recall_any_defect@20": 0.3333
+            },
+            "small64-400px": {
+              "n": 13,
+              "recall@20_tol1": 0.6923,
+              "recall@50": 0.6923,
+              "recall_any_defect@20": 0.8462
+            },
+            "large>400px": {
+              "n": 27,
+              "recall@20_tol1": 0.963,
+              "recall@50": 0.9259,
+              "recall_any_defect@20": 1.0
+            }
+          }
+        },
+        "mean_class_recall@20_tol1": 0.7473
+      },
+      "loss": 0.2105
+    },
+    "v11_val_good": {
+      "n_images": 100,
+      "per_class_iou": {
+        "background": 0.9963,
+        "good_metal": 0.9955,
+        "scratch": 0.0,
+        "dent_pit": 0.0,
+        "burr_chip": 0.0,
+        "stain_blister": 0.0
+      },
+      "per_class_pixel_recall": {
+        "background": 0.9971,
+        "good_metal": 0.9987,
+        "scratch": 0.0,
+        "dent_pit": 0.0,
+        "burr_chip": 0.0,
+        "stain_blister": 0.0
+      },
+      "per_class_pixel_precision": {
+        "background": 0.9992,
+        "good_metal": 0.9968,
+        "scratch": 0.0,
+        "dent_pit": 0.0,
+        "burr_chip": 0.0,
+        "stain_blister": 0.0
+      },
+      "mIoU_all6": 0.9959,
+      "mIoU_defect4": 0.0,
+      "good_metal_fp_rate": 0.000404,
+      "background_fp_rate": 0.0,
+      "confusion_matrix_rows_gt_cols_pred": [
+        [
+          54483460,
+          158580,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          45348,
+          50149948,
+          2883,
+          4,
+          136,
+          17241
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "image_level": {
+        "good_images": 100,
+        "good_part_fpr@8px": 0.14,
+        "good_part_fpr@25px": 0.13,
+        "good_part_fpr@64px": 0.1,
+        "defect_images": 0,
+        "defect_image_recall": 0.0,
+        "false_defect_components_per_image(>=8px)": 0.6
+      },
+      "loss": 0.2256
+    }
+  },
+  "v10_metrics_same_sets": {
+    "v11_val": {
+      "n_images": 150,
+      "per_class_iou": {
+        "background": 0.9807,
+        "good_metal": 0.9716,
+        "scratch": 0.6202,
+        "dent_pit": 0.8142,
+        "burr_chip": 0.707,
+        "stain_blister": 0.4013
+      },
+      "per_class_pixel_recall": {
+        "background": 0.9816,
+        "good_metal": 0.9947,
+        "scratch": 0.7062,
+        "dent_pit": 0.9727,
+        "burr_chip": 0.8921,
+        "stain_blister": 0.9615
+      },
+      "per_class_pixel_precision": {
+        "background": 0.9991,
+        "good_metal": 0.9767,
+        "scratch": 0.8359,
+        "dent_pit": 0.8332,
+        "burr_chip": 0.7732,
+        "stain_blister": 0.4078
+      },
+      "mIoU_all6": 0.7492,
+      "mIoU_defect4": 0.6357,
+      "good_metal_fp_rate": 0.004209,
+      "background_fp_rate": 0.000382,
+      "confusion_matrix_rows_gt_cols_pred": [
+        [
+          86385724,
+          1587218,
+          5,
+          0,
+          232,
+          33421
+        ],
+        [
+          76973,
+          68460533,
+          14696,
+          22168,
+          7369,
+          245442
+        ],
+        [
+          0,
+          31161,
+          74900,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          2797,
+          0,
+          112379,
+          0,
+          356
+        ],
+        [
+          88,
+          3165,
+          0,
+          81,
+          27652,
+          12
+        ],
+        [
+          3,
+          6939,
+          7,
+          251,
+          510,
+          192318
+        ]
+      ],
+      "image_level": {
+        "good_images": 34,
+        "good_part_fpr@8px": 0.5294,
+        "good_part_fpr@25px": 0.5,
+        "good_part_fpr@64px": 0.4706,
+        "defect_images": 116,
+        "defect_image_recall": 0.8879,
+        "false_defect_components_per_image(>=8px)": 1.3467
+      },
+      "instance": {
+        "all": {
+          "n": 186,
+          "recall@20_tol1": 0.7581,
+          "recall@50": 0.6882,
+          "recall_any_defect@20": 0.8011
+        },
+        "per_class": {
+          "scratch": {
+            "n": 55,
+            "recall@20_tol1": 0.8,
+            "recall@50": 0.6727,
+            "recall_any_defect@20": 0.8
+          },
+          "dent_pit": {
+            "n": 49,
+            "recall@20_tol1": 0.8367,
+            "recall@50": 0.8163,
+            "recall_any_defect@20": 0.898
+          },
+          "burr_chip": {
+            "n": 39,
+            "recall@20_tol1": 0.5385,
+            "recall@50": 0.4615,
+            "recall_any_defect@20": 0.5897
+          },
+          "stain_blister": {
+            "n": 43,
+            "recall@20_tol1": 0.814,
+            "recall@50": 0.7674,
+            "recall_any_defect@20": 0.8837
+          }
+        },
+        "per_size": {
+          "tiny<64px": {
+            "n": 30,
+            "recall@20_tol1": 0.3333,
+            "recall@50": 0.2333,
+            "recall_any_defect@20": 0.4333
+          },
+          "small64-400px": {
+            "n": 76,
+            "recall@20_tol1": 0.7368,
+            "recall@50": 0.6447,
+            "recall_any_defect@20": 0.7895
+          },
+          "large>400px": {
+            "n": 80,
+            "recall@20_tol1": 0.9375,
+            "recall@50": 0.9,
+            "recall_any_defect@20": 0.95
+          }
+        },
+        "per_class_size": {
+          "scratch": {
+            "tiny<64px": {
+              "n": 4,
+              "recall@20_tol1": 0.75,
+              "recall@50": 0.75,
+              "recall_any_defect@20": 0.75
+            },
+            "small64-400px": {
+              "n": 30,
+              "recall@20_tol1": 0.8,
+              "recall@50": 0.6333,
+              "recall_any_defect@20": 0.8
+            },
+            "large>400px": {
+              "n": 21,
+              "recall@20_tol1": 0.8095,
+              "recall@50": 0.7143,
+              "recall_any_defect@20": 0.8095
+            }
+          },
+          "dent_pit": {
+            "tiny<64px": {
+              "n": 9,
+              "recall@20_tol1": 0.4444,
+              "recall@50": 0.4444,
+              "recall_any_defect@20": 0.5556
+            },
+            "small64-400px": {
+              "n": 20,
+              "recall@20_tol1": 0.85,
+              "recall@50": 0.8,
+              "recall_any_defect@20": 0.95
+            },
+            "large>400px": {
+              "n": 20,
+              "recall@20_tol1": 1.0,
+              "recall@50": 1.0,
+              "recall_any_defect@20": 1.0
+            }
+          },
+          "burr_chip": {
+            "tiny<64px": {
+              "n": 14,
+              "recall@20_tol1": 0.1429,
+              "recall@50": 0.0,
+              "recall_any_defect@20": 0.2857
+            },
+            "small64-400px": {
+              "n": 13,
+              "recall@20_tol1": 0.5385,
+              "recall@50": 0.4615,
+              "recall_any_defect@20": 0.5385
+            },
+            "large>400px": {
+              "n": 12,
+              "recall@20_tol1": 1.0,
+              "recall@50": 1.0,
+              "recall_any_defect@20": 1.0
+            }
+          },
+          "stain_blister": {
+            "tiny<64px": {
+              "n": 3,
+              "recall@20_tol1": 0.3333,
+              "recall@50": 0.0,
+              "recall_any_defect@20": 0.3333
+            },
+            "small64-400px": {
+              "n": 13,
+              "recall@20_tol1": 0.6154,
+              "recall@50": 0.6154,
+              "recall_any_defect@20": 0.7692
+            },
+            "large>400px": {
+              "n": 27,
+              "recall@20_tol1": 0.963,
+              "recall@50": 0.9259,
+              "recall_any_defect@20": 1.0
+            }
+          }
+        },
+        "mean_class_recall@20_tol1": 0.7473
+      },
+      "loss": 0.3082
+    },
+    "v11_val_good": {
+      "n_images": 100,
+      "per_class_iou": {
+        "background": 0.9836,
+        "good_metal": 0.9697,
+        "scratch": 0.0,
+        "dent_pit": 0.0,
+        "burr_chip": 0.0,
+        "stain_blister": 0.0
+      },
+      "per_class_pixel_recall": {
+        "background": 0.9843,
+        "good_metal": 0.9851,
+        "scratch": 0.0,
+        "dent_pit": 0.0,
+        "burr_chip": 0.0,
+        "stain_blister": 0.0
+      },
+      "per_class_pixel_precision": {
+        "background": 0.9993,
+        "good_metal": 0.9842,
+        "scratch": 0.0,
+        "dent_pit": 0.0,
+        "burr_chip": 0.0,
+        "stain_blister": 0.0
+      },
+      "mIoU_all6": 0.9767,
+      "mIoU_defect4": 0.0,
+      "good_metal_fp_rate": 0.014191,
+      "background_fp_rate": 0.001186,
+      "confusion_matrix_rows_gt_cols_pred": [
+        [
+          53783133,
+          794104,
+          0,
+          0,
+          0,
+          64803
+        ],
+        [
+          37532,
+          49465428,
+          5164,
+          4386,
+          465,
+          702585
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "image_level": {
+        "good_images": 100,
+        "good_part_fpr@8px": 0.5,
+        "good_part_fpr@25px": 0.49,
+        "good_part_fpr@64px": 0.46,
+        "defect_images": 0,
+        "defect_image_recall": 0.0,
+        "false_defect_components_per_image(>=8px)": 2.01
+      },
+      "loss": 0.4023
+    },
+    "v1_val": {
+      "n_images": 150,
+      "per_class_iou": {
+        "background": 0.9928,
+        "good_metal": 0.9909,
+        "scratch": 0.7108,
+        "dent_pit": 0.8108,
+        "burr_chip": 0.7846,
+        "stain_blister": 0.958
+      },
+      "per_class_pixel_recall": {
+        "background": 0.9937,
+        "good_metal": 0.9985,
+        "scratch": 0.8291,
+        "dent_pit": 0.9041,
+        "burr_chip": 0.8796,
+        "stain_blister": 0.9823
+      },
+      "per_class_pixel_precision": {
+        "background": 0.9991,
+        "good_metal": 0.9924,
+        "scratch": 0.8329,
+        "dent_pit": 0.8871,
+        "burr_chip": 0.8791,
+        "stain_blister": 0.9749
+      },
+      "mIoU_all6": 0.8747,
+      "mIoU_defect4": 0.8161,
+      "good_metal_fp_rate": 0.000526,
+      "background_fp_rate": 3e-06,
+      "confusion_matrix_rows_gt_cols_pred": [
+        [
+          82907568,
+          523795,
+          15,
+          0,
+          104,
+          114
+        ],
+        [
+          74712,
+          73074122,
+          15777,
+          7290,
+          4423,
+          11010
+        ],
+        [
+          5,
+          17775,
+          86236,
+          0,
+          0,
+          0
+        ],
+        [
+          863,
+          5406,
+          0,
+          60310,
+          28,
+          103
+        ],
+        [
+          47,
+          2857,
+          1512,
+          89,
+          35230,
+          319
+        ],
+        [
+          0,
+          7516,
+          0,
+          293,
+          291,
+          448590
+        ]
+      ],
+      "image_level": {
+        "good_images": 19,
+        "good_part_fpr@8px": 0.1579,
+        "good_part_fpr@25px": 0.0526,
+        "good_part_fpr@64px": 0.0,
+        "defect_images": 131,
+        "defect_image_recall": 0.9389,
+        "false_defect_components_per_image(>=8px)": 0.1067
+      },
+      "instance": {
+        "all": {
+          "n": 210,
+          "recall@20_tol1": 0.8286,
+          "recall@50": 0.7476,
+          "recall_any_defect@20": 0.8667
+        },
+        "per_class": {
+          "scratch": {
+            "n": 79,
+            "recall@20_tol1": 0.8481,
+            "recall@50": 0.7342,
+            "recall_any_defect@20": 0.8481
+          },
+          "dent_pit": {
+            "n": 51,
+            "recall@20_tol1": 0.8627,
+            "recall@50": 0.7647,
+            "recall_any_defect@20": 0.8824
+          },
+          "burr_chip": {
+            "n": 36,
+            "recall@20_tol1": 0.6944,
+            "recall@50": 0.6389,
+            "recall_any_defect@20": 0.7778
+          },
+          "stain_blister": {
+            "n": 44,
+            "recall@20_tol1": 0.8636,
+            "recall@50": 0.8409,
+            "recall_any_defect@20": 0.9545
+          }
+        },
+        "per_size": {
+          "tiny<64px": {
+            "n": 38,
+            "recall@20_tol1": 0.5,
+            "recall@50": 0.3421,
+            "recall_any_defect@20": 0.5789
+          },
+          "small64-400px": {
+            "n": 83,
+            "recall@20_tol1": 0.8434,
+            "recall@50": 0.7349,
+            "recall_any_defect@20": 0.8916
+          },
+          "large>400px": {
+            "n": 89,
+            "recall@20_tol1": 0.9551,
+            "recall@50": 0.9326,
+            "recall_any_defect@20": 0.9663
+          }
+        },
+        "per_class_size": {
+          "scratch": {
+            "tiny<64px": {
+              "n": 12,
+              "recall@20_tol1": 0.5,
+              "recall@50": 0.4167,
+              "recall_any_defect@20": 0.5
+            },
+            "small64-400px": {
+              "n": 36,
+              "recall@20_tol1": 0.8889,
+              "recall@50": 0.7222,
+              "recall_any_defect@20": 0.8889
+            },
+            "large>400px": {
+              "n": 31,
+              "recall@20_tol1": 0.9355,
+              "recall@50": 0.871,
+              "recall_any_defect@20": 0.9355
+            }
+          },
+          "dent_pit": {
+            "tiny<64px": {
+              "n": 14,
+              "recall@20_tol1": 0.5714,
+              "recall@50": 0.3571,
+              "recall_any_defect@20": 0.6429
+            },
+            "small64-400px": {
+              "n": 20,
+              "recall@20_tol1": 1.0,
+              "recall@50": 0.9,
+              "recall_any_defect@20": 1.0
+            },
+            "large>400px": {
+              "n": 17,
+              "recall@20_tol1": 0.9412,
+              "recall@50": 0.9412,
+              "recall_any_defect@20": 0.9412
+            }
+          },
+          "burr_chip": {
+            "tiny<64px": {
+              "n": 10,
+              "recall@20_tol1": 0.5,
+              "recall@50": 0.3,
+              "recall_any_defect@20": 0.6
+            },
+            "small64-400px": {
+              "n": 16,
+              "recall@20_tol1": 0.6875,
+              "recall@50": 0.6875,
+              "recall_any_defect@20": 0.75
+            },
+            "large>400px": {
+              "n": 10,
+              "recall@20_tol1": 0.9,
+              "recall@50": 0.9,
+              "recall_any_defect@20": 1.0
+            }
+          },
+          "stain_blister": {
+            "tiny<64px": {
+              "n": 2,
+              "recall@20_tol1": 0.0,
+              "recall@50": 0.0,
+              "recall_any_defect@20": 0.5
+            },
+            "small64-400px": {
+              "n": 11,
+              "recall@20_tol1": 0.6364,
+              "recall@50": 0.5455,
+              "recall_any_defect@20": 0.9091
+            },
+            "large>400px": {
+              "n": 31,
+              "recall@20_tol1": 1.0,
+              "recall@50": 1.0,
+              "recall_any_defect@20": 1.0
+            }
+          }
+        },
+        "mean_class_recall@20_tol1": 0.8172
+      },
+      "loss": 0.2667
+    },
+    "v1_val_good": {
+      "n_images": 100,
+      "per_class_iou": {
+        "background": 0.9945,
+        "good_metal": 0.9944,
+        "scratch": 0.0,
+        "dent_pit": 0.0,
+        "burr_chip": 0.0,
+        "stain_blister": 0.0
+      },
+      "per_class_pixel_recall": {
+        "background": 0.9957,
+        "good_metal": 0.9988,
+        "scratch": 0.0,
+        "dent_pit": 0.0,
+        "burr_chip": 0.0,
+        "stain_blister": 0.0
+      },
+      "per_class_pixel_precision": {
+        "background": 0.9988,
+        "good_metal": 0.9956,
+        "scratch": 0.0,
+        "dent_pit": 0.0,
+        "burr_chip": 0.0,
+        "stain_blister": 0.0
+      },
+      "mIoU_all6": 0.9944,
+      "mIoU_defect4": 0.0,
+      "good_metal_fp_rate": 8e-06,
+      "background_fp_rate": 3e-06,
+      "confusion_matrix_rows_gt_cols_pred": [
+        [
+          53153861,
+          227712,
+          96,
+          2,
+          5,
+          43
+        ],
+        [
+          63915,
+          51411563,
+          145,
+          0,
+          91,
+          167
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "image_level": {
+        "good_images": 100,
+        "good_part_fpr@8px": 0.08,
+        "good_part_fpr@25px": 0.06,
+        "good_part_fpr@64px": 0.04,
+        "defect_images": 0,
+        "defect_image_recall": 0.0,
+        "false_defect_components_per_image(>=8px)": 0.09
+      },
+      "loss": 0.3707
+    }
+  },
+  "history": [
+    {
+      "epoch": 0,
+      "mIoU_defect4": 0.726,
+      "mean_class_recall@20": 0.783,
+      "good_part_fpr@25px": 0.34,
+      "false_components_per_image": 0.73,
+      "select_score": 0.7543,
+      "note": "v1.0 init"
+    },
+    {
+      "epoch": 1,
+      "epoch_s": 140.0,
+      "train_loss": 0.1648,
+      "val_loss": 0.2969,
+      "iou": {
+        "scratch": 0.632,
+        "dent_pit": 0.74,
+        "burr_chip": 0.69,
+        "stain_blister": 0.792
+      },
+      "mIoU_defect4": 0.714,
+      "mean_class_recall@20": 0.674,
+      "good_part_fpr@25px": 0.19,
+      "false_components_per_image": 0.36,
+      "select_score": 0.6941
+    },
+    {
+      "epoch": 2,
+      "epoch_s": 68.0,
+      "train_loss": 0.1599,
+      "val_loss": 0.2904,
+      "iou": {
+        "scratch": 0.63,
+        "dent_pit": 0.655,
+        "burr_chip": 0.71,
+        "stain_blister": 0.802
+      },
+      "mIoU_defect4": 0.699,
+      "mean_class_recall@20": 0.701,
+      "good_part_fpr@25px": 0.23,
+      "false_components_per_image": 0.33,
+      "select_score": 0.7003
+    },
+    {
+      "epoch": 3,
+      "epoch_s": 73.0,
+      "train_loss": 0.1491,
+      "val_loss": 0.2813,
+      "iou": {
+        "scratch": 0.663,
+        "dent_pit": 0.71,
+        "burr_chip": 0.758,
+        "stain_blister": 0.816
+      },
+      "mIoU_defect4": 0.737,
+      "mean_class_recall@20": 0.696,
+      "good_part_fpr@25px": 0.13,
+      "false_components_per_image": 0.31,
+      "select_score": 0.7163
+    },
+    {
+      "epoch": 4,
+      "epoch_s": 70.0,
+      "train_loss": 0.1457,
+      "val_loss": 0.2703,
+      "iou": {
+        "scratch": 0.651,
+        "dent_pit": 0.805,
+        "burr_chip": 0.69,
+        "stain_blister": 0.902
+      },
+      "mIoU_defect4": 0.762,
+      "mean_class_recall@20": 0.685,
+      "good_part_fpr@25px": 0.08,
+      "false_components_per_image": 0.12,
+      "select_score": 0.7235
+    },
+    {
+      "epoch": 5,
+      "epoch_s": 69.0,
+      "train_loss": 0.1362,
+      "val_loss": 0.2634,
+      "iou": {
+        "scratch": 0.669,
+        "dent_pit": 0.78,
+        "burr_chip": 0.732,
+        "stain_blister": 0.817
+      },
+      "mIoU_defect4": 0.75,
+      "mean_class_recall@20": 0.742,
+      "good_part_fpr@25px": 0.17,
+      "false_components_per_image": 0.23,
+      "select_score": 0.7459
+    },
+    {
+      "epoch": 6,
+      "epoch_s": 70.0,
+      "train_loss": 0.1324,
+      "val_loss": 0.2404,
+      "iou": {
+        "scratch": 0.621,
+        "dent_pit": 0.823,
+        "burr_chip": 0.746,
+        "stain_blister": 0.819
+      },
+      "mIoU_defect4": 0.752,
+      "mean_class_recall@20": 0.754,
+      "good_part_fpr@25px": 0.17,
+      "false_components_per_image": 0.25,
+      "select_score": 0.753
+    },
+    {
+      "epoch": 7,
+      "epoch_s": 72.0,
+      "train_loss": 0.1258,
+      "val_loss": 0.2471,
+      "iou": {
+        "scratch": 0.674,
+        "dent_pit": 0.808,
+        "burr_chip": 0.765,
+        "stain_blister": 0.837
+      },
+      "mIoU_defect4": 0.771,
+      "mean_class_recall@20": 0.767,
+      "good_part_fpr@25px": 0.26,
+      "false_components_per_image": 0.31,
+      "select_score": 0.7691
+    },
+    {
+      "epoch": 8,
+      "epoch_s": 72.0,
+      "train_loss": 0.1231,
+      "val_loss": 0.2261,
+      "iou": {
+        "scratch": 0.684,
+        "dent_pit": 0.811,
+        "burr_chip": 0.735,
+        "stain_blister": 0.823
+      },
+      "mIoU_defect4": 0.763,
+      "mean_class_recall@20": 0.764,
+      "good_part_fpr@25px": 0.15,
+      "false_components_per_image": 0.16,
+      "select_score": 0.7638
+    },
+    {
+      "epoch": 9,
+      "epoch_s": 76.0,
+      "train_loss": 0.1183,
+      "val_loss": 0.2111,
+      "iou": {
+        "scratch": 0.693,
+        "dent_pit": 0.82,
+        "burr_chip": 0.755,
+        "stain_blister": 0.838
+      },
+      "mIoU_defect4": 0.776,
+      "mean_class_recall@20": 0.767,
+      "good_part_fpr@25px": 0.13,
+      "false_components_per_image": 0.16,
+      "select_score": 0.7716
+    },
+    {
+      "epoch": 10,
+      "epoch_s": 75.0,
+      "train_loss": 0.1113,
+      "val_loss": 0.2012,
+      "iou": {
+        "scratch": 0.703,
+        "dent_pit": 0.836,
+        "burr_chip": 0.755,
+        "stain_blister": 0.836
+      },
+      "mIoU_defect4": 0.783,
+      "mean_class_recall@20": 0.78,
+      "good_part_fpr@25px": 0.17,
+      "false_components_per_image": 0.2,
+      "select_score": 0.7814
+    },
+    {
+      "epoch": 11,
+      "epoch_s": 71.0,
+      "train_loss": 0.1112,
+      "val_loss": 0.1975,
+      "iou": {
+        "scratch": 0.707,
+        "dent_pit": 0.839,
+        "burr_chip": 0.755,
+        "stain_blister": 0.837
+      },
+      "mIoU_defect4": 0.784,
+      "mean_class_recall@20": 0.778,
+      "good_part_fpr@25px": 0.19,
+      "false_components_per_image": 0.19,
+      "select_score": 0.7813
+    },
+    {
+      "epoch": 12,
+      "epoch_s": 72.0,
+      "train_loss": 0.1054,
+      "val_loss": 0.195,
+      "iou": {
+        "scratch": 0.712,
+        "dent_pit": 0.841,
+        "burr_chip": 0.748,
+        "stain_blister": 0.84
+      },
+      "mIoU_defect4": 0.785,
+      "mean_class_recall@20": 0.774,
+      "good_part_fpr@25px": 0.17,
+      "false_components_per_image": 0.21,
+      "select_score": 0.7794
+    }
+  ]
+}

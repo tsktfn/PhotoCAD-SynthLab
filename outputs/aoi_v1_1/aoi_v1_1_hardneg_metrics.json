@@ -1,0 +1,601 @@
+{
+  "protocol": "v1.0 vs v1.1 hard-negative analysis on the v1.1 validation sets (CPU only; uses argmax maps saved by",
+  "aux_codes": {
+    "1": "fabric_sheet",
+    "2": "zipper_tape",
+    "3": "zipper_teeth_metal",
+    "4": "zipper_teeth_plastic",
+    "5": "skin",
+    "6": "glove",
+    "7": "adhesive_tape",
+    "8": "plastic_block",
+    "11": "engraving",
+    "12": "lasermark",
+    "13": "frosted",
+    "14": "ejector_mark",
+    "15": "toolmarks"
+  },
+  "groups": {
+    "fingers (skin+glove)": [
+      5,
+      6
+    ],
+    "zipper chain (tape+teeth)": [
+      2,
+      3,
+      4
+    ],
+    "fabric sheet": [
+      1
+    ],
+    "adhesive tape": [
+      7
+    ],
+    "plastic block": [
+      8
+    ],
+    "all distractors": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "all good-surface features": [
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "engraving + laser mark": [
+      11,
+      12
+    ]
+  },
+  "results": {
+    "v11_val": {
+      "v10": {
+        "fabric sheet": {
+          "images": 27,
+          "pixel_false_alarm_rate": 5e-06,
+          "image_false_alarm_rate(>=25px comp)": 0.037,
+          "images_with_alarm": 1
+        },
+        "all distractors": {
+          "images": 63,
+          "pixel_false_alarm_rate": 0.00177,
+          "image_false_alarm_rate(>=25px comp)": 0.0635,
+          "images_with_alarm": 4
+        },
+        "fabric_sheet": {
+          "images": 27,
+          "pixel_false_alarm_rate": 5e-06,
+          "image_false_alarm_rate(>=25px comp)": 0.037,
+          "images_with_alarm": 1
+        },
+        "adhesive tape": {
+          "images": 17,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "all good-surface features": {
+          "images": 63,
+          "pixel_false_alarm_rate": 0.365447,
+          "image_false_alarm_rate(>=25px comp)": 0.6349,
+          "images_with_alarm": 40
+        },
+        "engraving + laser mark": {
+          "images": 48,
+          "pixel_false_alarm_rate": 0.32955,
+          "image_false_alarm_rate(>=25px comp)": 0.625,
+          "images_with_alarm": 30
+        },
+        "adhesive_tape": {
+          "images": 17,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "lasermark": {
+          "images": 17,
+          "pixel_false_alarm_rate": 0.719631,
+          "image_false_alarm_rate(>=25px comp)": 0.5882,
+          "images_with_alarm": 10
+        },
+        "engraving": {
+          "images": 34,
+          "pixel_false_alarm_rate": 0.222341,
+          "image_false_alarm_rate(>=25px comp)": 0.5882,
+          "images_with_alarm": 20
+        },
+        "toolmarks": {
+          "images": 12,
+          "pixel_false_alarm_rate": 0.037882,
+          "image_false_alarm_rate(>=25px comp)": 0.0833,
+          "images_with_alarm": 1
+        },
+        "fingers (skin+glove)": {
+          "images": 17,
+          "pixel_false_alarm_rate": 0.022677,
+          "image_false_alarm_rate(>=25px comp)": 0.1176,
+          "images_with_alarm": 2
+        },
+        "skin": {
+          "images": 12,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "plastic block": {
+          "images": 6,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "plastic_block": {
+          "images": 6,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "frosted": {
+          "images": 13,
+          "pixel_false_alarm_rate": 0.872103,
+          "image_false_alarm_rate(>=25px comp)": 0.9231,
+          "images_with_alarm": 12
+        },
+        "glove": {
+          "images": 5,
+          "pixel_false_alarm_rate": 0.081353,
+          "image_false_alarm_rate(>=25px comp)": 0.4,
+          "images_with_alarm": 2
+        },
+        "zipper chain (tape+teeth)": {
+          "images": 18,
+          "pixel_false_alarm_rate": 3.1e-05,
+          "image_false_alarm_rate(>=25px comp)": 0.0556,
+          "images_with_alarm": 1
+        },
+        "zipper_tape": {
+          "images": 18,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "zipper_teeth_metal": {
+          "images": 10,
+          "pixel_false_alarm_rate": 0.000229,
+          "image_false_alarm_rate(>=25px comp)": 0.1,
+          "images_with_alarm": 1
+        },
+        "ejector_mark": {
+          "images": 3,
+          "pixel_false_alarm_rate": 0.386821,
+          "image_false_alarm_rate(>=25px comp)": 0.6667,
+          "images_with_alarm": 2
+        },
+        "zipper_teeth_plastic": {
+          "images": 4,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "plain background (no hard negative)": {
+          "pixel_false_alarm_rate": 4e-06
+        },
+        "plain good metal (no feature)": {
+          "pixel_false_alarm_rate": 0.0007305
+        }
+      },
+      "v11": {
+        "fabric sheet": {
+          "images": 27,
+          "pixel_false_alarm_rate": 4e-06,
+          "image_false_alarm_rate(>=25px comp)": 0.037,
+          "images_with_alarm": 1
+        },
+        "all distractors": {
+          "images": 63,
+          "pixel_false_alarm_rate": 3e-06,
+          "image_false_alarm_rate(>=25px comp)": 0.0159,
+          "images_with_alarm": 1
+        },
+        "fabric_sheet": {
+          "images": 27,
+          "pixel_false_alarm_rate": 4e-06,
+          "image_false_alarm_rate(>=25px comp)": 0.037,
+          "images_with_alarm": 1
+        },
+        "adhesive tape": {
+          "images": 17,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "all good-surface features": {
+          "images": 63,
+          "pixel_false_alarm_rate": 0.136699,
+          "image_false_alarm_rate(>=25px comp)": 0.1429,
+          "images_with_alarm": 9
+        },
+        "engraving + laser mark": {
+          "images": 48,
+          "pixel_false_alarm_rate": 0.013478,
+          "image_false_alarm_rate(>=25px comp)": 0.1042,
+          "images_with_alarm": 5
+        },
+        "adhesive_tape": {
+          "images": 17,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "lasermark": {
+          "images": 17,
+          "pixel_false_alarm_rate": 0.028172,
+          "image_false_alarm_rate(>=25px comp)": 0.1176,
+          "images_with_alarm": 2
+        },
+        "engraving": {
+          "images": 34,
+          "pixel_false_alarm_rate": 0.009439,
+          "image_false_alarm_rate(>=25px comp)": 0.0882,
+          "images_with_alarm": 3
+        },
+        "toolmarks": {
+          "images": 12,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "fingers (skin+glove)": {
+          "images": 17,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "skin": {
+          "images": 12,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "plastic block": {
+          "images": 6,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "plastic_block": {
+          "images": 6,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "frosted": {
+          "images": 13,
+          "pixel_false_alarm_rate": 0.572272,
+          "image_false_alarm_rate(>=25px comp)": 0.3846,
+          "images_with_alarm": 5
+        },
+        "glove": {
+          "images": 5,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "zipper chain (tape+teeth)": {
+          "images": 18,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "zipper_tape": {
+          "images": 18,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "zipper_teeth_metal": {
+          "images": 10,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "ejector_mark": {
+          "images": 3,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "zipper_teeth_plastic": {
+          "images": 4,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "plain background (no hard negative)": {
+          "pixel_false_alarm_rate": 3.8e-06
+        },
+        "plain good metal (no feature)": {
+          "pixel_false_alarm_rate": 0.0005666
+        }
+      }
+    },
+    "v11_val_good": {
+      "v10": {
+        "all good-surface features": {
+          "images": 50,
+          "pixel_false_alarm_rate": 0.423442,
+          "image_false_alarm_rate(>=25px comp)": 0.8,
+          "images_with_alarm": 40
+        },
+        "engraving + laser mark": {
+          "images": 38,
+          "pixel_false_alarm_rate": 0.36109,
+          "image_false_alarm_rate(>=25px comp)": 0.8421,
+          "images_with_alarm": 32
+        },
+        "lasermark": {
+          "images": 14,
+          "pixel_false_alarm_rate": 0.784288,
+          "image_false_alarm_rate(>=25px comp)": 0.7143,
+          "images_with_alarm": 10
+        },
+        "adhesive tape": {
+          "images": 8,
+          "pixel_false_alarm_rate": 0.000321,
+          "image_false_alarm_rate(>=25px comp)": 0.125,
+          "images_with_alarm": 1
+        },
+        "all distractors": {
+          "images": 44,
+          "pixel_false_alarm_rate": 0.005076,
+          "image_false_alarm_rate(>=25px comp)": 0.0909,
+          "images_with_alarm": 4
+        },
+        "adhesive_tape": {
+          "images": 8,
+          "pixel_false_alarm_rate": 0.000321,
+          "image_false_alarm_rate(>=25px comp)": 0.125,
+          "images_with_alarm": 1
+        },
+        "zipper chain (tape+teeth)": {
+          "images": 12,
+          "pixel_false_alarm_rate": 0.024019,
+          "image_false_alarm_rate(>=25px comp)": 0.0833,
+          "images_with_alarm": 1
+        },
+        "fabric sheet": {
+          "images": 16,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "fabric_sheet": {
+          "images": 16,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "zipper_tape": {
+          "images": 12,
+          "pixel_false_alarm_rate": 0.027726,
+          "image_false_alarm_rate(>=25px comp)": 0.0833,
+          "images_with_alarm": 1
+        },
+        "zipper_teeth_plastic": {
+          "images": 3,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "toolmarks": {
+          "images": 9,
+          "pixel_false_alarm_rate": 0.103976,
+          "image_false_alarm_rate(>=25px comp)": 0.2222,
+          "images_with_alarm": 2
+        },
+        "frosted": {
+          "images": 7,
+          "pixel_false_alarm_rate": 0.966331,
+          "image_false_alarm_rate(>=25px comp)": 0.8571,
+          "images_with_alarm": 6
+        },
+        "ejector_mark": {
+          "images": 5,
+          "pixel_false_alarm_rate": 0.016087,
+          "image_false_alarm_rate(>=25px comp)": 0.8,
+          "images_with_alarm": 4
+        },
+        "engraving": {
+          "images": 26,
+          "pixel_false_alarm_rate": 0.259637,
+          "image_false_alarm_rate(>=25px comp)": 0.8462,
+          "images_with_alarm": 22
+        },
+        "zipper_teeth_metal": {
+          "images": 6,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "fingers (skin+glove)": {
+          "images": 10,
+          "pixel_false_alarm_rate": 0.01366,
+          "image_false_alarm_rate(>=25px comp)": 0.1,
+          "images_with_alarm": 1
+        },
+        "skin": {
+          "images": 7,
+          "pixel_false_alarm_rate": 0.061964,
+          "image_false_alarm_rate(>=25px comp)": 0.1429,
+          "images_with_alarm": 1
+        },
+        "plastic block": {
+          "images": 7,
+          "pixel_false_alarm_rate": 0.07316,
+          "image_false_alarm_rate(>=25px comp)": 0.1429,
+          "images_with_alarm": 1
+        },
+        "plastic_block": {
+          "images": 7,
+          "pixel_false_alarm_rate": 0.07316,
+          "image_false_alarm_rate(>=25px comp)": 0.1429,
+          "images_with_alarm": 1
+        },
+        "glove": {
+          "images": 3,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "plain background (no hard negative)": {
+          "pixel_false_alarm_rate": 0.0
+        },
+        "plain good metal (no feature)": {
+          "pixel_false_alarm_rate": 0.0001888
+        }
+      },
+      "v11": {
+        "all good-surface features": {
+          "images": 50,
+          "pixel_false_alarm_rate": 0.010751,
+          "image_false_alarm_rate(>=25px comp)": 0.14,
+          "images_with_alarm": 7
+        },
+        "engraving + laser mark": {
+          "images": 38,
+          "pixel_false_alarm_rate": 0.012719,
+          "image_false_alarm_rate(>=25px comp)": 0.1316,
+          "images_with_alarm": 5
+        },
+        "lasermark": {
+          "images": 14,
+          "pixel_false_alarm_rate": 0.005931,
+          "image_false_alarm_rate(>=25px comp)": 0.0714,
+          "images_with_alarm": 1
+        },
+        "adhesive tape": {
+          "images": 8,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "all distractors": {
+          "images": 44,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "adhesive_tape": {
+          "images": 8,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "zipper chain (tape+teeth)": {
+          "images": 12,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "fabric sheet": {
+          "images": 16,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "fabric_sheet": {
+          "images": 16,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "zipper_tape": {
+          "images": 12,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "zipper_teeth_plastic": {
+          "images": 3,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "toolmarks": {
+          "images": 9,
+          "pixel_false_alarm_rate": 5e-06,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "frosted": {
+          "images": 7,
+          "pixel_false_alarm_rate": 0.023291,
+          "image_false_alarm_rate(>=25px comp)": 0.2857,
+          "images_with_alarm": 2
+        },
+        "ejector_mark": {
+          "images": 5,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "engraving": {
+          "images": 26,
+          "pixel_false_alarm_rate": 0.014346,
+          "image_false_alarm_rate(>=25px comp)": 0.1538,
+          "images_with_alarm": 4
+        },
+        "zipper_teeth_metal": {
+          "images": 6,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "fingers (skin+glove)": {
+          "images": 10,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "skin": {
+          "images": 7,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "plastic block": {
+          "images": 7,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "plastic_block": {
+          "images": 7,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "glove": {
+          "images": 3,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "plain background (no hard negative)": {
+          "pixel_false_alarm_rate": 0.0
+        },
+        "plain good metal (no feature)": {
+          "pixel_false_alarm_rate": 4.95e-05
+        }
+      }
+    }
+  }
+}

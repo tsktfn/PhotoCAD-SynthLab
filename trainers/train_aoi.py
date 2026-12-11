@@ -118,7 +118,7 @@ def benchmark(model, device, size: int = 1024) -> dict[str, float]:
             "device": torch.cuda.get_device_name(0)}
 
 
-def plot_curves(history: list[dict[str, Any]], out_path: Path) -> None:
+def plot_curves(history: list[dict[str, Any]], out_path: Path, title: str | None = None) -> None:
     ep = [h["epoch"] for h in history]
     fig, ax = plt.subplots(1, 3, figsize=(19, 5.6), dpi=150)
     fig.patch.set_facecolor("#14161a")
@@ -146,7 +146,7 @@ def plot_curves(history: list[dict[str, Any]], out_path: Path) -> None:
     ax[2].set_ylim(0, 1.02)
     ax[2].set_title("Val instance recall / good-part false-alarm rate", color="#f2f5fa", fontweight="bold")
     ax[2].legend(facecolor="#252932", edgecolor="#464e5c", labelcolor="#e6edf5", fontsize=8, loc="center right")
-    fig.suptitle("metal_aoi_defect v1 | DINOv2-ViT-B/14 + detail FPN + full-res head | 1,050 train / 150 val | GPU 0",
+    fig.suptitle(title or "metal_aoi_defect v1 | DINOv2-ViT-B/14 + detail FPN + full-res head | 1,050 train / 150 val | GPU 0",
                  color="#f5f7fa", fontsize=13, fontweight="bold")
     plt.tight_layout(rect=[0, 0, 1, 0.93])
     fig.savefig(assert_inside_synthlab(out_path), dpi=150)

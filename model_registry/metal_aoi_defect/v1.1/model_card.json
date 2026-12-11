@@ -1,0 +1,1034 @@
+{
+  "schema_version": "1.0",
+  "model_id": "metal_aoi_defect",
+  "version": "v1.1",
+  "status": "candidate",
+  "task": "semantic segmentation (6 classes) of industrial metal-surface AOI defects",
+  "description": "v1.0 fine-tuned on v1 data + 700 v1.1 hard-negative renders (fingers / gloves, fabric, zipper chains, tape, fixture blocks as background; engravings, laser marks, frosted zones, ejector and tool marks as good metal), answering the v1.0 Gate 3 false alarms. Synthetic data only, zero manual annotation.",
+  "supersedes": "v1.0 (same classes, same I/O; v1.0 stays registered)",
+  "classes": [
+    {
+      "id": 0,
+      "name": "background",
+      "desc": "not the part: conveyor belt, steel bench, calibration board, wood (incl. their stains / scuffs = hard negatives); v1.1 adds fingers / gloves, woven fabric and zipper tape, metal or plastic zipper teeth, adhesive tape and plastic fixture blocks"
+    },
+    {
+      "id": 1,
+      "name": "good_metal",
+      "desc": "defect-free part surface (machined, plated, die-cast, blasted, brushed; holes / chamfers / knurls are NOT defects); v1.1: engraved / embossed lettering, laser marks, frosted zones, ejector-pin marks and tool marks are good_metal"
+    },
+    {
+      "id": 2,
+      "name": "scratch",
+      "desc": "linear groove 0.04-0.26 mm wide, burnished / matte / plating-through, single or clustered strokes"
+    },
+    {
+      "id": 3,
+      "name": "dent_pit",
+      "desc": "pin-hole pits (dark craters) and smooth impact dents (real surface geometry)"
+    },
+    {
+      "id": 4,
+      "name": "burr_chip",
+      "desc": "edge defects: broken-out chips (exposed substrate) and raised burrs on outer / hole edges (real geometry)"
+    },
+    {
+      "id": 5,
+      "name": "stain_blister",
+      "desc": "oxide / rust / oil / heat-tint / water-ring stains and plating blisters (intact or burst)"
+    }
+  ],
+  "architecture": {
+    "name": "DINOv2AOINet",
+    "code": "trainers/aoi_model.py",
+    "base": "src/seg_model.DINOv2DetailSegNet (imported read-only)",
+    "backbone": "facebook/dinov2-base (ViT-B/14, Apache-2.0)",
+    "head": "detail FPN s2/s4/s8 + full-res stride-1 refinement, 6-class 1x1 classifier",
+    "params_millions": 90.6,
+    "build": "trainers.aoi_model.build_aoi_model(device, state_dict=ckpt['model_state_dict'])"
+  },
+  "input": {
+    "name": "image",
+    "dtype": "float32",
+    "shape": [
+      "N",
+      3,
+      1024,
+      1024
+    ],
+    "layout": "NCHW RGB",
+    "normalisation": "x/255, ImageNet mean [0.485,0.456,0.406] std [0.229,0.224,0.225]",
+    "constraint": "ONNX graph is static 1024x1024 (reflect pad to 1036 baked in); PyTorch accepts any H, W"
+  },
+  "output": {
+    "name": "logits",
+    "dtype": "float32",
+    "shape": [
+      "N",
+      6,
+      1024,
+      1024
+    ],
+    "num_classes": 6,
+    "postprocess": "argmax over dim 1; defect = class >= 2"
+  },
+  "weights": [
+    {
+      "format": "onnx",
+      "role": "primary",
+      "path": "model_registry/metal_aoi_defect/v1.1/model.onnx",
+      "bytes": 362729309,
+      "sha256": "201acb0e9e1abfc67de3823eeab17ce58ffbc10db3b5cfcf1ed2f97e667d2735"
+    },
+    {
+      "format": "pytorch",
+      "role": "training_checkpoint",
+      "path": "checkpoints/aoi_v1_1/metal_aoi_defect_v1_1.pt",
+      "bytes": 362534063,
+      "sha256": "8c43fa3a9fb8da053e085e8f52bc92fdd5bbd2a043fdcfe418cc0436afb2ec22"
+    }
+  ],
+  "inference": {
+    "resolution": [
+      1024,
+      1024
+    ],
+    "latency_ms": {
+      "bf16_1024_ms": 42.15,
+      "fp32_1024_ms": 56.58,
+      "end_to_end_bf16_1024_ms_median": 43.4,
+      "device": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition",
+      "measured_at": "1x3x1024x1024 on GPU 0"
+    },
+    "recommended_pixel_scale_mm": "0.006-0.13 mm/px (training range incl. v1.1 wide hand-held views)",
+    "onnx_verification": {
+      "path": "E:\\PhotoCAD-SynthLab\\checkpoints\\aoi_v1_1\\metal_aoi_defect_v1_1.onnx",
+      "bytes": 362729309,
+      "opset": 17,
+      "exporter": "torchscript (dynamo=False)",
+      "input": "image float32 [N,3,1024,1024] ImageNet-normalised RGB",
+      "output": "logits float32 [N,6,1024,1024]",
+      "export_s": 3.4,
+      "onnx_checker": "ok",
+      "production_graph_io": {
+        "inputs": [
+          [
+            "image",
+            [
+              "batch",
+              3,
+              1024,
+              1024
+            ]
+          ]
+        ],
+        "outputs": [
+          [
+            "logits",
+            [
+              "batch",
+              6,
+              "Slicelogits_dim_2",
+              "Slicelogits_dim_3"
+            ]
+          ]
+        ]
+      },
+      "parity_input": "1x3x220x220 N(0,1) (reflect-pad path 220->224)",
+      "parity_max_abs_logit_diff": 2e-05,
+      "parity_argmax_agreement": 1.0,
+      "parity_eval_s": 4.6
+    }
+  },
+  "metrics": {
+    "headline": "v1 val mIoU_defect4 0.8147 / v1.1 val 0.7277 | good-part FPR@25px 17/200 (v1 + v1.1 good sets) | 42.15 ms bf16",
+    "gate1": "outputs/aoi_v1_1/aoi_v1_1_20_samples_preview.jpg",
+    "gate2_v11": {
+      "v1_val": {
+        "n_images": 150,
+        "per_class_iou": {
+          "background": 0.9932,
+          "good_metal": 0.9914,
+          "scratch": 0.741,
+          "dent_pit": 0.7899,
+          "burr_chip": 0.7715,
+          "stain_blister": 0.9565
+        },
+        "mIoU_defect4": 0.8147,
+        "instance_mean_class_recall@20_tol1": 0.8142,
+        "instance_all": {
+          "n": 210,
+          "recall@20_tol1": 0.819,
+          "recall@50": 0.7381,
+          "recall_any_defect@20": 0.8476
+        },
+        "good_metal_fp_rate": 0.00044,
+        "background_fp_rate": 1e-06,
+        "image_level": {
+          "good_images": 19,
+          "good_part_fpr@8px": 0.0526,
+          "good_part_fpr@25px": 0.0526,
+          "good_part_fpr@64px": 0.0526,
+          "defect_images": 131,
+          "defect_image_recall": 0.9389,
+          "false_defect_components_per_image(>=8px)": 0.0733
+        }
+      },
+      "v1_val_good": {
+        "n_images": 100,
+        "per_class_iou": {
+          "background": 0.9954,
+          "good_metal": 0.9952,
+          "scratch": 0.0,
+          "dent_pit": 0.0,
+          "burr_chip": 0.0,
+          "stain_blister": 0.0
+        },
+        "mIoU_defect4": 0.0,
+        "instance_mean_class_recall@20_tol1": null,
+        "instance_all": null,
+        "good_metal_fp_rate": 1.8e-05,
+        "background_fp_rate": 2e-06,
+        "image_level": {
+          "good_images": 100,
+          "good_part_fpr@8px": 0.04,
+          "good_part_fpr@25px": 0.04,
+          "good_part_fpr@64px": 0.02,
+          "defect_images": 0,
+          "defect_image_recall": 0.0,
+          "false_defect_components_per_image(>=8px)": 0.04
+        }
+      },
+      "v11_val": {
+        "n_images": 150,
+        "per_class_iou": {
+          "background": 0.9961,
+          "good_metal": 0.9925,
+          "scratch": 0.6655,
+          "dent_pit": 0.8619,
+          "burr_chip": 0.7366,
+          "stain_blister": 0.6467
+        },
+        "mIoU_defect4": 0.7277,
+        "instance_mean_class_recall@20_tol1": 0.7473,
+        "instance_all": {
+          "n": 186,
+          "recall@20_tol1": 0.7581,
+          "recall@50": 0.7043,
+          "recall_any_defect@20": 0.8065
+        },
+        "good_metal_fp_rate": 0.001865,
+        "background_fp_rate": 4e-06,
+        "image_level": {
+          "good_images": 34,
+          "good_part_fpr@8px": 0.3235,
+          "good_part_fpr@25px": 0.2353,
+          "good_part_fpr@64px": 0.2353,
+          "defect_images": 116,
+          "defect_image_recall": 0.8793,
+          "false_defect_components_per_image(>=8px)": 0.3333
+        }
+      },
+      "v11_val_good": {
+        "n_images": 100,
+        "per_class_iou": {
+          "background": 0.9963,
+          "good_metal": 0.9955,
+          "scratch": 0.0,
+          "dent_pit": 0.0,
+          "burr_chip": 0.0,
+          "stain_blister": 0.0
+        },
+        "mIoU_defect4": 0.0,
+        "instance_mean_class_recall@20_tol1": null,
+        "instance_all": null,
+        "good_metal_fp_rate": 0.000404,
+        "background_fp_rate": 0.0,
+        "image_level": {
+          "good_images": 100,
+          "good_part_fpr@8px": 0.14,
+          "good_part_fpr@25px": 0.13,
+          "good_part_fpr@64px": 0.1,
+          "defect_images": 0,
+          "defect_image_recall": 0.0,
+          "false_defect_components_per_image(>=8px)": 0.6
+        }
+      }
+    },
+    "gate2_v10_same_sets": {
+      "v11_val": {
+        "n_images": 150,
+        "per_class_iou": {
+          "background": 0.9807,
+          "good_metal": 0.9716,
+          "scratch": 0.6202,
+          "dent_pit": 0.8142,
+          "burr_chip": 0.707,
+          "stain_blister": 0.4013
+        },
+        "mIoU_defect4": 0.6357,
+        "instance_mean_class_recall@20_tol1": 0.7473,
+        "instance_all": {
+          "n": 186,
+          "recall@20_tol1": 0.7581,
+          "recall@50": 0.6882,
+          "recall_any_defect@20": 0.8011
+        },
+        "good_metal_fp_rate": 0.004209,
+        "background_fp_rate": 0.000382,
+        "image_level": {
+          "good_images": 34,
+          "good_part_fpr@8px": 0.5294,
+          "good_part_fpr@25px": 0.5,
+          "good_part_fpr@64px": 0.4706,
+          "defect_images": 116,
+          "defect_image_recall": 0.8879,
+          "false_defect_components_per_image(>=8px)": 1.3467
+        }
+      },
+      "v11_val_good": {
+        "n_images": 100,
+        "per_class_iou": {
+          "background": 0.9836,
+          "good_metal": 0.9697,
+          "scratch": 0.0,
+          "dent_pit": 0.0,
+          "burr_chip": 0.0,
+          "stain_blister": 0.0
+        },
+        "mIoU_defect4": 0.0,
+        "instance_mean_class_recall@20_tol1": null,
+        "instance_all": null,
+        "good_metal_fp_rate": 0.014191,
+        "background_fp_rate": 0.001186,
+        "image_level": {
+          "good_images": 100,
+          "good_part_fpr@8px": 0.5,
+          "good_part_fpr@25px": 0.49,
+          "good_part_fpr@64px": 0.46,
+          "defect_images": 0,
+          "defect_image_recall": 0.0,
+          "false_defect_components_per_image(>=8px)": 2.01
+        }
+      },
+      "v1_val": {
+        "n_images": 150,
+        "per_class_iou": {
+          "background": 0.9928,
+          "good_metal": 0.9909,
+          "scratch": 0.7108,
+          "dent_pit": 0.8108,
+          "burr_chip": 0.7846,
+          "stain_blister": 0.958
+        },
+        "mIoU_defect4": 0.8161,
+        "instance_mean_class_recall@20_tol1": 0.8172,
+        "instance_all": {
+          "n": 210,
+          "recall@20_tol1": 0.8286,
+          "recall@50": 0.7476,
+          "recall_any_defect@20": 0.8667
+        },
+        "good_metal_fp_rate": 0.000526,
+        "background_fp_rate": 3e-06,
+        "image_level": {
+          "good_images": 19,
+          "good_part_fpr@8px": 0.1579,
+          "good_part_fpr@25px": 0.0526,
+          "good_part_fpr@64px": 0.0,
+          "defect_images": 131,
+          "defect_image_recall": 0.9389,
+          "false_defect_components_per_image(>=8px)": 0.1067
+        }
+      },
+      "v1_val_good": {
+        "n_images": 100,
+        "per_class_iou": {
+          "background": 0.9945,
+          "good_metal": 0.9944,
+          "scratch": 0.0,
+          "dent_pit": 0.0,
+          "burr_chip": 0.0,
+          "stain_blister": 0.0
+        },
+        "mIoU_defect4": 0.0,
+        "instance_mean_class_recall@20_tol1": null,
+        "instance_all": null,
+        "good_metal_fp_rate": 8e-06,
+        "background_fp_rate": 3e-06,
+        "image_level": {
+          "good_images": 100,
+          "good_part_fpr@8px": 0.08,
+          "good_part_fpr@25px": 0.06,
+          "good_part_fpr@64px": 0.04,
+          "defect_images": 0,
+          "defect_image_recall": 0.0,
+          "false_defect_components_per_image(>=8px)": 0.09
+        }
+      }
+    },
+    "hard_negatives_v11_val": {
+      "v1.0": {
+        "fabric sheet": {
+          "images": 27,
+          "pixel_false_alarm_rate": 5e-06,
+          "image_false_alarm_rate(>=25px comp)": 0.037,
+          "images_with_alarm": 1
+        },
+        "all distractors": {
+          "images": 63,
+          "pixel_false_alarm_rate": 0.00177,
+          "image_false_alarm_rate(>=25px comp)": 0.0635,
+          "images_with_alarm": 4
+        },
+        "fabric_sheet": {
+          "images": 27,
+          "pixel_false_alarm_rate": 5e-06,
+          "image_false_alarm_rate(>=25px comp)": 0.037,
+          "images_with_alarm": 1
+        },
+        "adhesive tape": {
+          "images": 17,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "all good-surface features": {
+          "images": 63,
+          "pixel_false_alarm_rate": 0.365447,
+          "image_false_alarm_rate(>=25px comp)": 0.6349,
+          "images_with_alarm": 40
+        },
+        "engraving + laser mark": {
+          "images": 48,
+          "pixel_false_alarm_rate": 0.32955,
+          "image_false_alarm_rate(>=25px comp)": 0.625,
+          "images_with_alarm": 30
+        },
+        "adhesive_tape": {
+          "images": 17,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "lasermark": {
+          "images": 17,
+          "pixel_false_alarm_rate": 0.719631,
+          "image_false_alarm_rate(>=25px comp)": 0.5882,
+          "images_with_alarm": 10
+        },
+        "engraving": {
+          "images": 34,
+          "pixel_false_alarm_rate": 0.222341,
+          "image_false_alarm_rate(>=25px comp)": 0.5882,
+          "images_with_alarm": 20
+        },
+        "toolmarks": {
+          "images": 12,
+          "pixel_false_alarm_rate": 0.037882,
+          "image_false_alarm_rate(>=25px comp)": 0.0833,
+          "images_with_alarm": 1
+        },
+        "fingers (skin+glove)": {
+          "images": 17,
+          "pixel_false_alarm_rate": 0.022677,
+          "image_false_alarm_rate(>=25px comp)": 0.1176,
+          "images_with_alarm": 2
+        },
+        "skin": {
+          "images": 12,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "plastic block": {
+          "images": 6,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "plastic_block": {
+          "images": 6,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "frosted": {
+          "images": 13,
+          "pixel_false_alarm_rate": 0.872103,
+          "image_false_alarm_rate(>=25px comp)": 0.9231,
+          "images_with_alarm": 12
+        },
+        "glove": {
+          "images": 5,
+          "pixel_false_alarm_rate": 0.081353,
+          "image_false_alarm_rate(>=25px comp)": 0.4,
+          "images_with_alarm": 2
+        },
+        "zipper chain (tape+teeth)": {
+          "images": 18,
+          "pixel_false_alarm_rate": 3.1e-05,
+          "image_false_alarm_rate(>=25px comp)": 0.0556,
+          "images_with_alarm": 1
+        },
+        "zipper_tape": {
+          "images": 18,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "zipper_teeth_metal": {
+          "images": 10,
+          "pixel_false_alarm_rate": 0.000229,
+          "image_false_alarm_rate(>=25px comp)": 0.1,
+          "images_with_alarm": 1
+        },
+        "ejector_mark": {
+          "images": 3,
+          "pixel_false_alarm_rate": 0.386821,
+          "image_false_alarm_rate(>=25px comp)": 0.6667,
+          "images_with_alarm": 2
+        },
+        "zipper_teeth_plastic": {
+          "images": 4,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "plain background (no hard negative)": {
+          "pixel_false_alarm_rate": 4e-06
+        },
+        "plain good metal (no feature)": {
+          "pixel_false_alarm_rate": 0.0007305
+        }
+      },
+      "v1.1": {
+        "fabric sheet": {
+          "images": 27,
+          "pixel_false_alarm_rate": 4e-06,
+          "image_false_alarm_rate(>=25px comp)": 0.037,
+          "images_with_alarm": 1
+        },
+        "all distractors": {
+          "images": 63,
+          "pixel_false_alarm_rate": 3e-06,
+          "image_false_alarm_rate(>=25px comp)": 0.0159,
+          "images_with_alarm": 1
+        },
+        "fabric_sheet": {
+          "images": 27,
+          "pixel_false_alarm_rate": 4e-06,
+          "image_false_alarm_rate(>=25px comp)": 0.037,
+          "images_with_alarm": 1
+        },
+        "adhesive tape": {
+          "images": 17,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "all good-surface features": {
+          "images": 63,
+          "pixel_false_alarm_rate": 0.136699,
+          "image_false_alarm_rate(>=25px comp)": 0.1429,
+          "images_with_alarm": 9
+        },
+        "engraving + laser mark": {
+          "images": 48,
+          "pixel_false_alarm_rate": 0.013478,
+          "image_false_alarm_rate(>=25px comp)": 0.1042,
+          "images_with_alarm": 5
+        },
+        "adhesive_tape": {
+          "images": 17,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "lasermark": {
+          "images": 17,
+          "pixel_false_alarm_rate": 0.028172,
+          "image_false_alarm_rate(>=25px comp)": 0.1176,
+          "images_with_alarm": 2
+        },
+        "engraving": {
+          "images": 34,
+          "pixel_false_alarm_rate": 0.009439,
+          "image_false_alarm_rate(>=25px comp)": 0.0882,
+          "images_with_alarm": 3
+        },
+        "toolmarks": {
+          "images": 12,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "fingers (skin+glove)": {
+          "images": 17,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "skin": {
+          "images": 12,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "plastic block": {
+          "images": 6,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "plastic_block": {
+          "images": 6,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "frosted": {
+          "images": 13,
+          "pixel_false_alarm_rate": 0.572272,
+          "image_false_alarm_rate(>=25px comp)": 0.3846,
+          "images_with_alarm": 5
+        },
+        "glove": {
+          "images": 5,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "zipper chain (tape+teeth)": {
+          "images": 18,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "zipper_tape": {
+          "images": 18,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "zipper_teeth_metal": {
+          "images": 10,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "ejector_mark": {
+          "images": 3,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "zipper_teeth_plastic": {
+          "images": 4,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "plain background (no hard negative)": {
+          "pixel_false_alarm_rate": 3.8e-06
+        },
+        "plain good metal (no feature)": {
+          "pixel_false_alarm_rate": 0.0005666
+        }
+      }
+    },
+    "hard_negatives_v11_val_good": {
+      "v1.0": {
+        "all good-surface features": {
+          "images": 50,
+          "pixel_false_alarm_rate": 0.423442,
+          "image_false_alarm_rate(>=25px comp)": 0.8,
+          "images_with_alarm": 40
+        },
+        "engraving + laser mark": {
+          "images": 38,
+          "pixel_false_alarm_rate": 0.36109,
+          "image_false_alarm_rate(>=25px comp)": 0.8421,
+          "images_with_alarm": 32
+        },
+        "lasermark": {
+          "images": 14,
+          "pixel_false_alarm_rate": 0.784288,
+          "image_false_alarm_rate(>=25px comp)": 0.7143,
+          "images_with_alarm": 10
+        },
+        "adhesive tape": {
+          "images": 8,
+          "pixel_false_alarm_rate": 0.000321,
+          "image_false_alarm_rate(>=25px comp)": 0.125,
+          "images_with_alarm": 1
+        },
+        "all distractors": {
+          "images": 44,
+          "pixel_false_alarm_rate": 0.005076,
+          "image_false_alarm_rate(>=25px comp)": 0.0909,
+          "images_with_alarm": 4
+        },
+        "adhesive_tape": {
+          "images": 8,
+          "pixel_false_alarm_rate": 0.000321,
+          "image_false_alarm_rate(>=25px comp)": 0.125,
+          "images_with_alarm": 1
+        },
+        "zipper chain (tape+teeth)": {
+          "images": 12,
+          "pixel_false_alarm_rate": 0.024019,
+          "image_false_alarm_rate(>=25px comp)": 0.0833,
+          "images_with_alarm": 1
+        },
+        "fabric sheet": {
+          "images": 16,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "fabric_sheet": {
+          "images": 16,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "zipper_tape": {
+          "images": 12,
+          "pixel_false_alarm_rate": 0.027726,
+          "image_false_alarm_rate(>=25px comp)": 0.0833,
+          "images_with_alarm": 1
+        },
+        "zipper_teeth_plastic": {
+          "images": 3,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "toolmarks": {
+          "images": 9,
+          "pixel_false_alarm_rate": 0.103976,
+          "image_false_alarm_rate(>=25px comp)": 0.2222,
+          "images_with_alarm": 2
+        },
+        "frosted": {
+          "images": 7,
+          "pixel_false_alarm_rate": 0.966331,
+          "image_false_alarm_rate(>=25px comp)": 0.8571,
+          "images_with_alarm": 6
+        },
+        "ejector_mark": {
+          "images": 5,
+          "pixel_false_alarm_rate": 0.016087,
+          "image_false_alarm_rate(>=25px comp)": 0.8,
+          "images_with_alarm": 4
+        },
+        "engraving": {
+          "images": 26,
+          "pixel_false_alarm_rate": 0.259637,
+          "image_false_alarm_rate(>=25px comp)": 0.8462,
+          "images_with_alarm": 22
+        },
+        "zipper_teeth_metal": {
+          "images": 6,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "fingers (skin+glove)": {
+          "images": 10,
+          "pixel_false_alarm_rate": 0.01366,
+          "image_false_alarm_rate(>=25px comp)": 0.1,
+          "images_with_alarm": 1
+        },
+        "skin": {
+          "images": 7,
+          "pixel_false_alarm_rate": 0.061964,
+          "image_false_alarm_rate(>=25px comp)": 0.1429,
+          "images_with_alarm": 1
+        },
+        "plastic block": {
+          "images": 7,
+          "pixel_false_alarm_rate": 0.07316,
+          "image_false_alarm_rate(>=25px comp)": 0.1429,
+          "images_with_alarm": 1
+        },
+        "plastic_block": {
+          "images": 7,
+          "pixel_false_alarm_rate": 0.07316,
+          "image_false_alarm_rate(>=25px comp)": 0.1429,
+          "images_with_alarm": 1
+        },
+        "glove": {
+          "images": 3,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "plain background (no hard negative)": {
+          "pixel_false_alarm_rate": 0.0
+        },
+        "plain good metal (no feature)": {
+          "pixel_false_alarm_rate": 0.0001888
+        }
+      },
+      "v1.1": {
+        "all good-surface features": {
+          "images": 50,
+          "pixel_false_alarm_rate": 0.010751,
+          "image_false_alarm_rate(>=25px comp)": 0.14,
+          "images_with_alarm": 7
+        },
+        "engraving + laser mark": {
+          "images": 38,
+          "pixel_false_alarm_rate": 0.012719,
+          "image_false_alarm_rate(>=25px comp)": 0.1316,
+          "images_with_alarm": 5
+        },
+        "lasermark": {
+          "images": 14,
+          "pixel_false_alarm_rate": 0.005931,
+          "image_false_alarm_rate(>=25px comp)": 0.0714,
+          "images_with_alarm": 1
+        },
+        "adhesive tape": {
+          "images": 8,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "all distractors": {
+          "images": 44,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "adhesive_tape": {
+          "images": 8,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "zipper chain (tape+teeth)": {
+          "images": 12,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "fabric sheet": {
+          "images": 16,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "fabric_sheet": {
+          "images": 16,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "zipper_tape": {
+          "images": 12,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "zipper_teeth_plastic": {
+          "images": 3,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "toolmarks": {
+          "images": 9,
+          "pixel_false_alarm_rate": 5e-06,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "frosted": {
+          "images": 7,
+          "pixel_false_alarm_rate": 0.023291,
+          "image_false_alarm_rate(>=25px comp)": 0.2857,
+          "images_with_alarm": 2
+        },
+        "ejector_mark": {
+          "images": 5,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "engraving": {
+          "images": 26,
+          "pixel_false_alarm_rate": 0.014346,
+          "image_false_alarm_rate(>=25px comp)": 0.1538,
+          "images_with_alarm": 4
+        },
+        "zipper_teeth_metal": {
+          "images": 6,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "fingers (skin+glove)": {
+          "images": 10,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "skin": {
+          "images": 7,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "plastic block": {
+          "images": 7,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "plastic_block": {
+          "images": 7,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "glove": {
+          "images": 3,
+          "pixel_false_alarm_rate": 0.0,
+          "image_false_alarm_rate(>=25px comp)": 0.0,
+          "images_with_alarm": 0
+        },
+        "plain background (no hard negative)": {
+          "pixel_false_alarm_rate": 0.0
+        },
+        "plain good metal (no feature)": {
+          "pixel_false_alarm_rate": 4.95e-05
+        }
+      }
+    },
+    "gate3_real_compare": {
+      "sheet": "outputs/aoi_v1_1/aoi_v1_1_gate3_real_compare.jpg",
+      "totals": {
+        "v1.0": {
+          "defect_components_ge25px_total": 64,
+          "mean_defect_px_pct_of_image": 7.31
+        },
+        "v1.1": {
+          "defect_components_ge25px_total": 17,
+          "mean_defect_px_pct_of_image": 3.365
+        }
+      },
+      "per_photo": [
+        {
+          "label": "U50 front",
+          "v1.0": {
+            "defect_px_pct_of_image": 0.406,
+            "defect_components_ge25px": 2
+          },
+          "v1.1": {
+            "defect_px_pct_of_image": 0.324,
+            "defect_components_ge25px": 3
+          }
+        },
+        {
+          "label": "U50 oblique",
+          "v1.0": {
+            "defect_px_pct_of_image": 0.035,
+            "defect_components_ge25px": 1
+          },
+          "v1.1": {
+            "defect_px_pct_of_image": 0.0,
+            "defect_components_ge25px": 0
+          }
+        },
+        {
+          "label": "V24 p10",
+          "v1.0": {
+            "defect_px_pct_of_image": 25.095,
+            "defect_components_ge25px": 30
+          },
+          "v1.1": {
+            "defect_px_pct_of_image": 9.673,
+            "defect_components_ge25px": 2
+          }
+        },
+        {
+          "label": "V24 p12",
+          "v1.0": {
+            "defect_px_pct_of_image": 7.541,
+            "defect_components_ge25px": 21
+          },
+          "v1.1": {
+            "defect_px_pct_of_image": 4.214,
+            "defect_components_ge25px": 9
+          }
+        },
+        {
+          "label": "V24 p9",
+          "v1.0": {
+            "defect_px_pct_of_image": 3.474,
+            "defect_components_ge25px": 10
+          },
+          "v1.1": {
+            "defect_px_pct_of_image": 2.612,
+            "defect_components_ge25px": 3
+          }
+        }
+      ]
+    },
+    "report": "outputs/aoi_v1_1/AOI_V1_1_REPORT.md",
+    "full_json": "outputs/aoi_v1_1/aoi_v1_1_val_metrics.json"
+  },
+  "training_data": {
+    "datasets": {
+      "datasets/aoi_v1": {
+        "train": 1050,
+        "val": 150,
+        "val_good_eval_only": 100
+      },
+      "datasets/aoi_v1_1": {
+        "train": 700,
+        "val": 150,
+        "val_good_eval_only": 100
+      }
+    },
+    "real_images_used": 0,
+    "manual_annotations": 0,
+    "training": {
+      "script": "trainers/finetune_aoi_v11.py",
+      "init": "checkpoints\\aoi_v1\\metal_aoi_defect_v1.pt",
+      "epochs": 12,
+      "best_epoch": 10,
+      "duration_min": 15.47,
+      "gpu0_peak_vram_mib": 29465,
+      "optimizer": "AdamW backbone 1e-05 / head 0.00015, wd 1e-2, 0.3-epoch warm-up + cosine to 4 %, bf16, clip 1.0",
+      "loss": "same as v1.0 (IndustrialMetalSegLoss, boundary-weighted focal CE + soft Dice)",
+      "selection": "max 0.5 x mIoU_defect4 + 0.5 x mean per-class instance recall@20 (1-px tol) on v1 val + v1.1 val"
+    }
+  },
+  "caveats": [
+    "validated on synthetic data only: no real defect photos with ground truth exist yet (status candidate until a real AOI Gate 3)",
+    "Gate 3 real photos are defect-free pull tabs: they measure false alarms only, not recall",
+    "pixel scale matters: thin scratches are trained at >= ~1.5 px width",
+    "frosted / bead-blasted zones remain the weakest good feature: a matte patch is visually close to stain_blister (v1.1 val image false-alarm 5/13 frosted frames, down from 12/13 for v1.0)",
+    "real macro close-ups of a defocused zipper slider body and teeth still fire burr_chip / stain_blister (Gate 3 V24 p9/p10/p12); synthetic chains are rendered sharp, no depth-of-field blur yet",
+    "white fabric tape in real close-ups is sometimes labelled good_metal (not a defect alarm, but wrong metal mask)",
+    "instance recall on v1.1 val is unchanged vs v1.0 (0.747): v1.1 removes false alarms, it does not find more defects",
+    "ONNX graph is fixed at 1024x1024 input"
+  ],
+  "recipe_snapshot": "recipe_snapshot.yaml",
+  "license": {
+    "weights": "internal (trained in SynthLab from synthetic data only)",
+    "components": [
+      "DINOv2 Apache-2.0",
+      "transformers Apache-2.0",
+      "PyTorch BSD-3",
+      "Mitsuba 3 BSD-3",
+      "OCP / OpenCascade LGPL-2.1 (offline STEP meshing only, not linked into the model)",
+      "Windows system fonts read at render time to draw synthetic lettering (not redistributed)"
+    ],
+    "gpl_agpl": false
+  },
+  "created": "2026-12-12"
+}

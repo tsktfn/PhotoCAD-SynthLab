@@ -7,6 +7,8 @@ recipes_geom/step_aoi_defect/scene_assets.py). This module turns it into Mitsuba
                  geometric-defect patches (own conductor)
   background   : v2 board / wood / bench BSDFs (re-used) + conveyor belt
   lights       : rectangle emitters from camera_lights, workshop HDR env map (v1)
+  distractors  : (v1.1, optional spec["distractors"]) fabric / zipper chain / fingers / tape / blocks from
+                 distractors_cpu; also traced by the exact-truth pass as class 0 (exact occlusion)
 """
 
 from __future__ import annotations
@@ -81,6 +83,21 @@ def background_bsdf(bg: dict[str, Any], rng: np.random.Generator) -> Any:
     return v2_background_bsdf(bg, rng)
 
 
+def distractor_bsdf(mat: dict[str, Any]) -> Any:
+    if mat["kind"] == "metal":
+        return mi.load_dict({"type": "roughconductor", "distribution": "ggx", "eta": _rgb(mat["eta"]), "k": _rgb(mat["k"]),
+                             "specular_reflectance": _refl(mat["spec"]), "alpha": float(mat["alpha"])})
+    refl = _bmp(mat["albedo_map"]) if mat.get("albedo_map") is not None else _refl(mat["albedo"])
+    if mat["kind"] == "diffuse":
+        inner: dict[str, Any] = {"type": "diffuse", "reflectance": refl}
+    else:
+        inner = {"type": "roughplastic", "distribution": "ggx", "alpha": float(mat["alpha"]), "int_ior": float(mat.get("ior", 1.5)),
+                 "diffuse_reflectance": refl}
+    if mat.get("bump_map") is not None:
+        return mi.load_dict({"type": "bumpmap", "texture": _bmp(mat["bump_map"]), "scale": float(mat["bump_scale"]), "bsdf": inner})
+    return mi.load_dict(inner)
+
+
 def _light_dict(L: dict[str, Any]) -> dict[str, Any]:
     o, t = np.asarray(L["origin"], float), np.asarray(L["target"], float)
     d = (t - o) / (np.linalg.norm(t - o) + 1e-12)
@@ -135,6 +152,11 @@ def render_spec_gpu(spec: dict[str, Any], resolution: int = 1024, spp: int = 128
             b = geom_bsdf(metal, mat)
         scene[f"part_{i}"] = _build_mi_mesh(f"part_{i}", ch["verts"], ch["faces"], normals=ch["normals"], uvs=ch["uvs"], bsdf=b)
         chunks.append(ch)
+    for j, d in enumerate(spec.get("distractors", [])):
+        scene[f"dis_{j}"] = _build_mi_mesh(f"dis_{j}", d["verts"], d["faces"], normals=d["normals"], uvs=d["uvs"], bsdf=distractor_bsdf(d["mat"]))
+        nf = len(d["faces"])
+        chunks.append({"verts": d["verts"], "faces": d["faces"], "uvs": d["uvs"], "face_label": np.zeros(nf, np.uint8),
+                       "face_inst": np.zeros(nf, np.uint8), "face_tex": np.full(nf, -1, np.int16), "face_aux": np.full(nf, d["aux"], np.uint8)})
     sc = mi.load_dict(scene)
     hdr = np.array(mi.render(sc, seed=int(spec["seed"]) % 1_000_000), dtype=np.float32)
     t_render = time.perf_counter() - t0

@@ -1,6 +1,10 @@
 """STEP -> AOI defect recipe: CPU scene-spec builder (pure NumPy; runs in ProcessPool workers).
 
 prepare_aoi_sample(index, seed, overrides) -> spec consumed by studio_render.renderer.render_spec_gpu.
+
+overrides["recipe"] == "v1_1" switches on the v1.1 hard negatives (own RNG streams seed+79 / seed+83, so the
+v1 parts of the stream are untouched): good-surface features on the part (good_features.py, class 1) and
+background distractors around it (studio_render/distractors_cpu.py, class 0), plus wider hand-held framings.
 """
 
 from __future__ import annotations
@@ -17,9 +21,11 @@ from recipes_geom.step_aoi_defect.defects import (
     C_BURR_CHIP, C_DENT_PIT, C_SCRATCH, C_STAIN_BLISTER, TEX_GENERATORS, geom_burr, geom_chip, geom_dent, height_to_normalmap,
     select_patch,
 )
+from recipes_geom.step_aoi_defect.good_features import GF_GENERATORS, GF_TYPE_P
 from recipes_geom.step_aoi_defect.mesh_refine import smooth_normals_from_faces, submesh
 from studio_render.backgrounds_cpu import sample_background
 from studio_render.camera_lights import sample_camera, sample_lights, sample_view
+from studio_render.distractors_cpu import build_distractors, draw_flags
 from studio_render.materials_cpu import family_group, sample_metal
 from studio_render.textures_aoi import make_workshop_hdr_envmap
 
@@ -32,6 +38,12 @@ CAM_P = {"full": 0.36, "closeup": 0.49, "oblique": 0.15}
 # max normal deviation (deg) of the surface under a texture defect: no pits / stains / blisters draped over knurls
 FLAT_MAX_DEG = {"scratch": 40.0, "pinhole_pits": 24.0, "stain": 24.0, "blister": 24.0}
 FLIP_OK = ("step", "cnc_flange_plate", "turned_hub")
+# v1.1 hard negatives
+P_GF = 0.6  # part carries 1-3 good-surface features
+N_GF_P = ([1, 2, 3], [0.55, 0.3, 0.15])
+GF_FLAT_DEG = 20.0
+GF_OWNER0 = 1000  # face-owner ids of good features (defects use 0..n-1)
+P_WIDE = 0.5  # hand-held style wide framing when a full-view scene has distractors
 SUBTYPE_CLASS = {"scratch": C_SCRATCH, "pinhole_pits": C_DENT_PIT, "dent": C_DENT_PIT, "chip": C_BURR_CHIP, "burr": C_BURR_CHIP,
                  "stain": C_STAIN_BLISTER, "blister": C_STAIN_BLISTER}
 
@@ -108,6 +120,9 @@ def prepare_aoi_sample(index: int, seed: int, overrides: dict[str, Any] | None =
     r_bg = np.random.default_rng(seed + 41)
     r_cam = np.random.default_rng(seed + 53)
     r_lit = np.random.default_rng(seed + 67)
+    v11 = ov.get("recipe") == "v1_1"
+    r_dis = np.random.default_rng(seed + 79)
+    r_gf = np.random.default_rng(seed + 83)
 
     bases = list_bases()
     steps = [b["name"] for b in bases if b.get("kind") == "step"]
@@ -128,6 +143,15 @@ def prepare_aoi_sample(index: int, seed: int, overrides: dict[str, Any] | None =
     lo0, hi0 = m.V.min(0), m.V.max(0)
     cam_mode = str(ov.get("cam_mode") or _choice(r_cam, CAM_P))
     view = sample_view(r_cam, lo0, hi0, cam_mode)
+    dflags: dict[str, bool] = {}
+    if v11:
+        dflags = {k: (k in ov["distractors"]) for k in ("fabric", "chain", "fingers", "tape", "block")} if "distractors" in ov else draw_flags(r_dis)
+        wide_draw = r_dis.random() < P_WIDE
+        if view["mode"] == "full" and any(dflags.values()) and bool(ov.get("wide", wide_draw)):
+            part_len0 = float(max(hi0[0] - lo0[0], hi0[1] - lo0[1]))
+            view["view"] = part_len0 / float(r_dis.uniform(0.36, 0.62))
+            view["px_eff_mm"] = view["view"] / 1024.0 / max(math.cos(math.radians(view["tilt"])), 0.5)
+            view["wide"] = True
     px = float(view["px_eff_mm"])
     if good:
         wanted: list[str] = []
@@ -210,6 +234,52 @@ def prepare_aoi_sample(index: int, seed: int, overrides: dict[str, Any] | None =
             continue
         placed.append(rec)
 
+    # ---- v1.1: good-surface features (engraving / laser mark / frosted / ejector / tool marks), class 1 ----
+    gfeats: list[dict[str, Any]] = []
+    if v11:
+        gf_req = ov.get("good_features")
+        if gf_req is None:
+            gf_req = ([] if r_gf.random() >= P_GF else
+                      [_choice(r_gf, GF_TYPE_P[family_group(bm.meta)]) for _ in range(int(r_gf.choice(N_GF_P[0], p=N_GF_P[1])))])
+        ext_xy = sorted([float(hi0[0] - lo0[0]), float(hi0[1] - lo0[1])], reverse=True)
+        for kind in gf_req:
+            for _attempt in range(18):
+                pt = _pick_surface_point(r_gf, m, top_bias=0.92)
+                if pt is None:
+                    break
+                f, c, uv, nrm, g = pt
+                shrink = 1.0 if _attempt < 5 else (0.65 if _attempt < 11 else 0.4)  # narrow parts: retry with smaller markings
+                td = GF_GENERATORS[kind](r_gf, metal, px, (ext_xy[0] * shrink, ext_xy[1] * shrink))
+                if any(np.linalg.norm(c - p["center"]) < td["radius_mm"] + p["radius_mm"] + 0.2 for p in placed + gfeats):
+                    continue
+                S, n = td["S"], td["n"]
+                u0 = uv - S / 2
+                m.refine(c, S * 0.72, min(0.35, S / 8))
+                patch = select_patch(m, c, g, u0, S, margin=min(0.25, 0.06 * S))
+                if patch is None or len(patch) < 3:
+                    continue
+                cov = _patch_coverage(m, patch, u0, S, n)
+                foot = td["foot"]
+                tot = int(foot.sum())
+                if tot == 0 or int((foot & cov).sum()) < 0.93 * tot:
+                    continue
+                flat_ok, _ = _label_flatness_ok(m, patch, u0, S, n, foot, GF_FLAT_DEG)
+                if not flat_ok:
+                    continue
+                owner = GF_OWNER0 + len(gfeats)
+                m.FA["o"][patch] = owner
+                texdefs.append({
+                    "u0": float(u0[0]), "v0": float(u0[1]), "S": float(S), "n": int(n), "inst": 0,
+                    "label_raster": np.zeros((n, n), np.uint8), "aux_raster": foot.astype(np.uint8) * np.uint8(td["aux"]),
+                    "normal": height_to_normalmap(td["height"], td["tau"], int(CHART_SIGN[g])),
+                    "w": td["w"], "dark": td["dark"], "has_dark": bool(td["dark"].max() > 0.02),
+                    "alpha_const": float(td["alpha"].flat[0]), "spec_mul": float(td["spec_mul"]), "spec_rgb": None,
+                    "dark_rgb": td["dark_rgb"], "film_alpha": float(r_gf.uniform(0.2, 0.5)),
+                })
+                gfeats.append({"type": kind, "center": c, "radius_mm": float(td["radius_mm"]), "tex": len(texdefs) - 1, "owner": owner,
+                               "meta": td["meta"]})
+                break
+
     # ---- assemble render / truth chunks ----
     chunks: list[dict[str, Any]] = []
 
@@ -234,17 +304,31 @@ def prepare_aoi_sample(index: int, seed: int, overrides: dict[str, Any] | None =
             _add(idx, {"kind": "texdefect", "tex": p["tex"]}, 1, k + 1, p["tex"], False)
         else:
             _add(idx, p["material"], None, k + 1, -1, p["type"] == "chip")
+    for q in gfeats:
+        idx = np.nonzero(own == q["owner"])[0]
+        if len(idx):
+            _add(idx, {"kind": "texdefect", "tex": q["tex"]}, 1, 0, q["tex"], False)
 
     lo, hi = m.V.min(0), m.V.max(0)
     focus = np.array([p["center"] for p in placed]) if placed else np.zeros((0, 3))
     if len(focus) == 0:
         tops = [_pick_surface_point(r_cam, m) for _ in range(3)]
         focus = np.array([t_[1] for t_ in tops if t_ is not None]).reshape(-1, 3)
+    if gfeats and (not placed or r_gf.random() < 0.3):  # v1.1: close-ups of legitimate markings too
+        gf_c = np.array([q["center"] for q in gfeats])
+        focus = gf_c if not placed else np.concatenate([focus, gf_c])
     cam = sample_camera(r_cam, lo, hi, focus, view)
     glare_pts = np.concatenate([focus, np.array([t_[1] for t_ in (_pick_surface_point(r_lit, m) for _ in range(2)) if t_ is not None]).reshape(-1, 3)])
     lights, lmeta = sample_lights(r_lit, cam, lo, hi, glare_pts, metal["finish"])
     bg, bg_meta = sample_background(r_bg, ov.get("bg_kind"))
     env_hdr, env_meta = make_workshop_hdr_envmap(r_lit, width=512, height=256)
+    distractors: list[dict[str, Any]] = []
+    dmeta: dict[str, Any] = {}
+    if v11 and any(dflags.values()):
+        part_len = float(max(hi[0] - lo[0], hi[1] - lo[1]))
+        distractors, dmeta, base_z = build_distractors(r_dis, dflags, m.V[:, :2], float(hi[2]), cam, float(view["view"]), part_len)
+        if base_z != 0.0:
+            bg["base_z"] = float(base_z)
 
     meta = {
         "index": index, "seed": seed, "base": name, "base_kind": bm.kind, "base_family": fam, "pose": {"yaw": round(yaw, 1), "flip": flip, "scale": round(scale, 3)},
@@ -256,9 +340,17 @@ def prepare_aoi_sample(index: int, seed: int, overrides: dict[str, Any] | None =
                    "px_eff_mm_for_sizing": round(px, 4)},
         "lights": lmeta, **bg_meta, **env_meta, "n_tris": int(len(m.F)),
     }
+    if v11:
+        meta["recipe"] = "v1_1"
+        meta["wide_view"] = bool(view.get("wide", False))
+        meta["good_features"] = [{"type": q["type"], "center_mm": [round(float(x), 3) for x in q["center"]], "radius_mm": round(q["radius_mm"], 3),
+                                  "meta": q["meta"]} for q in gfeats]
+        meta["distractor_flags"] = dflags
+        meta["distractors"] = dmeta
+        meta["n_distractor_tris"] = int(sum(len(d["faces"]) for d in distractors))
     return {
         "seed": seed, "index": index, "metal": metal, "camera": cam, "lights": lights, "background": bg,
         "env": {"hdr": env_hdr, "scale": float(r_lit.uniform(0.75, 1.35)), "rot_z": float(r_lit.uniform(0, 360))},
-        "chunks": chunks, "texdefects": texdefs, "meta": meta, "cpu_prep_s": round(time.perf_counter() - t0, 3),
+        "chunks": chunks, "texdefects": texdefs, "distractors": distractors, "meta": meta, "cpu_prep_s": round(time.perf_counter() - t0, 3),
         "force_harsh_glare": bool(lmeta.get("key_glare") != "none"),
     }

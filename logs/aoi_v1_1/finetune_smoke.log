@@ -1,0 +1,6 @@
+[gpu0_locked] resource=gpu0_train label=synthlab_aoi_v1_1 wait=7200s CUDA_VISIBLE_DEVICES=0 :: trainers/finetune_aoi_v11.py --smoke
+GPU 0: NVIDIA RTX PRO 6000 Blackwell Workstation Edition | train 20+20 | val 4+4 | epochs 1
+init from checkpoints\aoi_v1\metal_aoi_defect_v1.pt (v1.0 best epoch 23): {'loaded': 'aoi_state_dict'}
+Ep 00 (v1.0 init) mIoUd4=0.751 recall=0.783 goodFPR@25=0.00 falseC/img=0.50 score=0.7674
+Ep 01/1 (68s) loss 0.1199/0.1950 | IoU sc=0.809 pit=0.836 chip=0.384 stain=0.954 mIoUd4=0.746 | recall=0.783 | goodFPR@25=0.00 falseC/img=0.62 | score=0.7645 *BEST* | VRAM 29465 MiB
+SMOKE OK (1.1 min, peak 29465 MiB)

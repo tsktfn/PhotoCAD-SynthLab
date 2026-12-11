@@ -16,6 +16,18 @@
           ],
           "headline": "val mIoU_defect4 0.8161 | inst recall@20 0.8172 | good-part FPR@25px 0.06 | 42.31 ms bf16",
           "valid": true
+        },
+        "v1.1": {
+          "status": "candidate",
+          "task": "semantic segmentation (6 classes) of industrial metal-surface AOI defects",
+          "num_classes": 6,
+          "card": "model_registry/metal_aoi_defect/v1.1/model_card.json",
+          "weights": [
+            "model_registry/metal_aoi_defect/v1.1/model.onnx",
+            "checkpoints/aoi_v1_1/metal_aoi_defect_v1_1.pt"
+          ],
+          "headline": "v1 val mIoU_defect4 0.8147 / v1.1 val 0.7277 | good-part FPR@25px 17/200 (v1 + v1.1 good sets) | 42.15 ms bf16",
+          "valid": true
         }
       }
     },

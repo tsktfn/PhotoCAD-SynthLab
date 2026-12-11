@@ -1,0 +1,371 @@
+recipe: step_aoi_defect
+model: metal_aoi_defect
+version: v1
+task: 6-class semantic segmentation of industrial metal surface defects (zero manual annotation)
+classes:
+- background
+- good_metal
+- scratch
+- dent_pit
+- burr_chip
+- stain_blister
+layer_1_geometry:
+  step_sources:
+    step_ykk_u50: E:\DWG-2D-3D-cache\photocad_phase0_fable\RELEASE_v0.3_u50_client_ready\deliver\ykk_u50_v2-creo12_4.stp
+    step_diamond_knurl: E:\DWG-2D-3D-cache\photocad_phase2_patterns\anti_slip_diamond_knurl.stp
+    step_hex_dots: E:\DWG-2D-3D-cache\photocad_phase2_patterns\anti_slip_hex_dots.stp
+    step_arc_ribs: E:\DWG-2D-3D-cache\photocad_phase2_patterns\anti_slip_arc_ribs.stp
+  procedural_cad:
+    families:
+    - cnc_flange_plate
+    - cnc_stepped_block
+    - diecast_bracket
+    - turned_hub
+    per_family: 5
+    seed: 7
+    ops:
+    - holes
+    - counterbores
+    - chamfers
+    - fillets
+    - steps
+    - slots
+    - ribs
+    export: assets/aoi_base_meshes/procedural_step/*.stp
+  mesh_cache: assets/aoi_base_meshes/*.npz (+ .json sidecars)
+  tessellation:
+    linear_deflection_mm: 0.004
+    angular_deflection_rad: 0.12
+    normals: analytic B-rep
+  uv: box projection (6 charts by dominant normal), UV in millimetres
+  sampling:
+    step_vs_procedural: 0.5/0.5
+    yaw: U(0
+    360): null
+    flip_p: 0.2 (flat parts)
+    procedural_scale: U(0.8
+    1.2): null
+defects:
+  good_part_p: 0.15
+  defects_per_part:
+    1: 0.34
+    2: 0.34
+    3: 0.2
+    4: 0.12
+  class_p:
+    scratch: 0.3
+    dent_pit: 0.26
+    burr_chip: 0.22
+    stain_blister: 0.22
+  sizing_rule: every defect size is floored by the camera footprint px (mm / pixel at 1024) drawn BEFORE placement
+  scratch:
+    type: texture (UV label raster + groove normal map)
+    width_mm: 0.04-0.18 (>= 1.5 px)
+    length_mm: 1.6-11 (>= 30 px)
+    strokes: 1 or 2-4 (cluster 30 %)
+    profile: V/U groove, wall 12-40 deg, tapered ends, quadratic bend
+    kinds:
+      burnished: 0.42
+      matte: 0.38
+      plating_through: 0.2
+    max_surface_tilt_deg: 40
+  dent_pit:
+    pinhole_pits:
+      p: 0.55
+      type: texture
+      count: 1-8
+      diameter_mm: 0.12-0.64 (r >= 1.4 px)
+      interior: dark crater + normal map
+      max_surface_tilt_deg: 24
+    dent:
+      p: 0.45
+      type: real geometry
+      radius_mm: 0.3-1.5 (>= 6 px)
+      depth: 6-22 % of R
+      displacement: smooth elliptic along n0
+  burr_chip:
+    chip:
+      p: 0.6
+      type: real geometry on convex rim edges
+      length_mm: 0.5-2.6
+      depth_mm: 0.1-0.55 (>= 2.5 px)
+      fracture: plane cut + 8 % long-wave + 3 % fine-grain undulation
+      material: exposed substrate / rougher
+    burr:
+      p: 0.4
+      type: real geometry on convex rim edges
+      height_mm: 0.06-0.3 (>= 2 px)
+      width_mm: 0.05-0.15
+      jagged: plane-wave noise
+  stain_blister:
+    stain:
+      p: 0.6
+      type: texture
+      kinds:
+      - oxide_white
+      - rust_brown
+      - oil_dark
+      - dark_oxide
+      - heat_tint
+      - water_ring
+      diameter_mm: 0.8-6 (>= 12 px)
+      max_surface_tilt_deg: 24
+    blister:
+      p: 0.4
+      type: texture + dome normal map
+      count: 1-7
+      radius_mm: 0.12-0.8
+      burst_p: 0.25
+      max_surface_tilt_deg: 24
+  placement: texture defects need >= 60 % of label pixels on a connected single-chart patch; geometry via crack-free red-green refinement
+layer_2_render:
+  engine: Mitsuba 3.9.1 cuda_ad_rgb (OptiX) on GPU 0 only, path tracer, 128 spp, max_depth 6, 1024 x 1024
+  truth: exact primary-ray hit per pixel centre -> face label (geometry) or UV label raster (texture defects); instance PNG
+  materials:
+  - electroplated zinc / nickel / chrome
+  - brass
+  - satin zamak
+  - dark gunmetal
+  - machined / bead-blasted aluminium
+  - brushed stainless
+  studio:
+    conveyor: 0.32
+    steel_bench: 0.24
+    calibration_board: 0.16
+    bright_board: 0.08
+    wood: 0.2
+  cameras:
+    full: 0.36
+    closeup_6_16mm: 0.49
+    oblique_22_42deg: 0.15
+  lights:
+  - LED key panel (40 % placed for specular glare on a defect)
+  - rim (65 %)
+  - bright-field ring (30 %)
+  - dark-field ring (18 %)
+  - workshop HDR
+  post: v1 dirty camera (defocus, harsh glare, noise, white balance, JPEG)
+  seeds:
+    train: 7_100_000 + 31 i
+    val: 7_900_000 + 43 i
+    preview: 8_500_000 + 59 i
+  dataset:
+    path: datasets/aoi_v1
+    train: 1050
+    val: 150
+    chunks:
+    - train 0-400
+    - train 400-800
+    - train 800-1050
+    - val 0-150
+  code:
+  - recipes_geom/step_aoi_defect/scene_assets.py
+  - studio_render/renderer.py
+  - recipes_geom/step_aoi_defect/generate.py
+  - recipes_geom/step_aoi_defect/render_all.py
+layer_3_train: trainers/train_aoi.py
+layer_4_gates:
+- outputs/aoi_v1/aoi_20_samples_preview.jpg
+- eval_gates/aoi_metrics.py
+- eval_gates/aoi_showcase.py
+layer_5_registry: model_registry/metal_aoi_defect/v1.0
+v1_1:
+  rng_streams:
+    distractors: seed + 79
+    good_features: seed + 83
+  good_surface_features:
+    p_part: 0.6
+    count:
+      1: 0.55
+      2: 0.3
+      3: 0.15
+    per_family:
+      zipper:
+        engraving: 0.55
+        lasermark: 0.15
+        frosted: 0.22
+        toolmarks: 0.08
+      cnc:
+        engraving: 0.3
+        lasermark: 0.24
+        frosted: 0.12
+        toolmarks: 0.34
+      diecast:
+        engraving: 0.3
+        lasermark: 0.16
+        frosted: 0.14
+        ejector: 0.3
+        toolmarks: 0.1
+    engraving:
+      content: brand letters / part codes / digits / simple logos, 11 bold + 8 plain system fonts
+      char_h_mm: 0.8-4 (<= 0.38 x part width)
+      mode:
+        deboss: 0.5
+        emboss: 0.36
+        line_engrave: 0.14
+      depth_mm: 0.03-0.22
+      finish:
+      - same
+      - frosted
+      - polished
+      - paint-filled
+    lasermark:
+      content: part number / lot code lines or DataMatrix-style 10-24 module codes
+      relief_mm: 0.003
+      colour: dark anneal on bright metal, light on dark
+    frosted:
+      shape:
+      - disc
+      - rounded_rect
+      - ring
+      - band
+      - logo
+      size_mm: 2-12
+      roughness_alpha: 0.28-0.62
+    ejector:
+      diameter_mm: 1.5-6
+      step_mm: +-0.02-0.12
+      face: turned rings 0.03-0.12 mm pitch
+    toolmarks:
+      region_mm: 3-14
+      arcs: face-milling radius 4-50 mm, pitch 0.06-0.4 mm, 0.8-4 um
+      edge: feathered
+    placement: '>= 93 % of the footprint on one connected flat chart patch (tilt <= 20 deg); retries shrink the marking on narrow parts'
+  distractors:
+    p:
+      fabric_sheet: 0.2
+      zipper_chain: 0.22
+      fingers: 0.28
+      adhesive_tape: 0.18
+      plastic_block: 0.1
+    fabric_sheet: woven tile (plain / twill) recoloured to 9 cloth colours, folds 0.4-4 mm, flat where the part and other objects rest; plate
+      lowered to -1.5 mm
+    zipper_chain: '#3 / #5 / #8 chain beside the part (gap 0.3-8 mm): two woven tapes + interlocking rounded teeth, metal (brass / nickel / antique
+      brass / gunmetal / aluminium) 70 %, moulded plastic 30 %'
+    fingers: 1-4 tapered fingers lying beside the part (gap 0.4-6 mm) or 1-2 pinching over the part edge; bare skin (5 tones, nail, knuckle creases,
+      fingerprint) 60 %, nitrile / latex / cotton gloves 40 %; dropped if they would crowd the lens
+    adhesive_tape:
+    - masking paper (marker writing)
+    - painter's blue
+    - black / red PVC
+    - Kapton
+    - warning stripes
+    plastic_block:
+    - POM white / black
+    - nylon
+    - ABS grey
+    - PU orange
+    - ESD blue
+  wide_handheld_view: 'full views with distractors: 50 % widened to part fill 0.36-0.62 (hand-held phone style)'
+  aux_map: datasets/aoi_v1_1/<split>/aux/*.png -- 1 fabric, 2 zipper tape, 3/4 metal/plastic teeth, 5 skin, 6 glove, 7 tape, 8 block, 11-15 good
+    features (analysis only)
+  seeds:
+    train: 7_200_000 + 37 i
+    val: 7_970_000 + 53 i
+    val_good: 7_990_000 + 61 i
+    preview: 8_600_000 + 67 i
+  dataset:
+    path: datasets/aoi_v1_1
+    train: 700
+    val: 150
+    val_good_eval_only: 100
+  code:
+  - recipes_geom/step_aoi_defect/good_features.py
+  - studio_render/distractors_cpu.py
+  - recipes_geom/step_aoi_defect/scene_assets.py
+  training: 'trainers/finetune_aoi_v11.py: init v1.0, train on aoi_v1/train + aoi_v1_1/train'
+snapshot_of: recipes_geom/step_aoi_defect/recipe.yaml (v1 recipe + v1_1 hard-negative section)
+dataset_summary_v1_1:
+  train:
+    n_images: 700
+    good_images(no visible defect): 134
+    visible_instances_by_class:
+      stain_blister: 210
+      scratch: 288
+      dent_pit: 256
+      burr_chip: 182
+    camera_modes:
+      closeup: 349
+      full: 243
+      oblique: 108
+    hard_negative_images_visible(>=200px):
+      fabric_sheet: 130
+      frosted: 43
+      plastic_block: 30
+      engraving: 115
+      toolmarks: 58
+      zipper_tape: 107
+      zipper_teeth_plastic: 21
+      glove: 26
+      zipper_teeth_metal: 57
+      lasermark: 64
+      ejector: 15
+      skin: 34
+      adhesive_tape: 54
+    images_with_any_distractor_visible: 310
+    images_with_any_good_feature_visible: 253
+    wide_views: 78
+  val:
+    n_images: 150
+    good_images(no visible defect): 34
+    visible_instances_by_class:
+      dent_pit: 49
+      scratch: 55
+      stain_blister: 43
+      burr_chip: 39
+    camera_modes:
+      closeup: 67
+      oblique: 26
+      full: 57
+    hard_negative_images_visible(>=200px):
+      fabric_sheet: 27
+      adhesive_tape: 17
+      lasermark: 17
+      engraving: 34
+      toolmarks: 12
+      skin: 12
+      plastic_block: 6
+      frosted: 13
+      glove: 5
+      zipper_tape: 18
+      zipper_teeth_metal: 10
+      ejector: 3
+      zipper_teeth_plastic: 4
+    images_with_any_distractor_visible: 63
+    images_with_any_good_feature_visible: 63
+    wide_views: 22
+  val_good:
+    n_images: 100
+    good_images(no visible defect): 100
+    visible_instances_by_class: {}
+    camera_modes:
+      full: 40
+      oblique: 16
+      closeup: 44
+    hard_negative_images_visible(>=200px):
+      lasermark: 14
+      adhesive_tape: 8
+      fabric_sheet: 16
+      zipper_tape: 12
+      zipper_teeth_plastic: 3
+      toolmarks: 9
+      frosted: 7
+      ejector: 5
+      engraving: 26
+      zipper_teeth_metal: 6
+      skin: 7
+      plastic_block: 7
+      glove: 3
+    images_with_any_distractor_visible: 44
+    images_with_any_good_feature_visible: 50
+    wide_views: 13
+training:
+  script: trainers/finetune_aoi_v11.py
+  init: checkpoints\aoi_v1\metal_aoi_defect_v1.pt
+  train_images:
+    aoi_v1/train: 1050
+    aoi_v1_1/train: 700
+  optimizer: AdamW backbone 1e-05 / head 0.00015, wd 1e-2, 0.3-epoch warm-up + cosine to 4 %, bf16, clip 1.0
+  epochs: 12
+  best_epoch: 10
+  selection: max 0.5 x mIoU_defect4 + 0.5 x mean per-class instance recall@20 (1-px tol) on v1 val + v1.1 val

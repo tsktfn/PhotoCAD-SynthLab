@@ -1,0 +1,359 @@
+{
+  "dataset": "aoi_v1_1",
+  "classes": [
+    "background",
+    "good_metal",
+    "scratch",
+    "dent_pit",
+    "burr_chip",
+    "stain_blister"
+  ],
+  "resolution": [
+    1024,
+    1024
+  ],
+  "splits": {
+    "train": {
+      "n_images": 700,
+      "good_images(no visible defect)": 134,
+      "images_with_class": {
+        "scratch": 238,
+        "dent_pit": 228,
+        "burr_chip": 165,
+        "stain_blister": 189
+      },
+      "visible_instances_by_class": {
+        "stain_blister": 210,
+        "scratch": 288,
+        "dent_pit": 256,
+        "burr_chip": 182
+      },
+      "tiny_instances(<64px)_by_class": {
+        "scratch": 52,
+        "dent_pit": 60,
+        "burr_chip": 71,
+        "stain_blister": 13
+      },
+      "placed_instances_by_subtype": {
+        "blister": 100,
+        "scratch": 371,
+        "chip": 145,
+        "pinhole_pits": 186,
+        "stain": 174,
+        "dent": 144,
+        "burr": 111
+      },
+      "pixel_fraction": {
+        "background": 0.5163915852137975,
+        "good_metal": 0.4799609470367432,
+        "scratch": 0.00048442295619419644,
+        "dent_pit": 0.0006776305607386998,
+        "burr_chip": 0.0003136062622070312,
+        "stain_blister": 0.0021718079703194754
+      },
+      "camera_modes": {
+        "closeup": 349,
+        "full": 243,
+        "oblique": 108
+      },
+      "base_kinds": {
+        "step": 361,
+        "procedural": 339
+      },
+      "bases": {
+        "step_ykk_u50": 79,
+        "cnc_flange_plate_00": 19,
+        "turned_hub_03": 18,
+        "step_diamond_knurl": 98,
+        "cnc_flange_plate_03": 22,
+        "cnc_flange_plate_02": 13,
+        "step_arc_ribs": 87,
+        "step_hex_dots": 97,
+        "turned_hub_01": 12,
+        "cnc_stepped_block_00": 11,
+        "turned_hub_04": 23,
+        "cnc_stepped_block_01": 18,
+        "diecast_bracket_04": 21,
+        "turned_hub_02": 17,
+        "diecast_bracket_03": 11,
+        "cnc_stepped_block_02": 15,
+        "cnc_flange_plate_04": 19,
+        "cnc_stepped_block_04": 11,
+        "diecast_bracket_01": 16,
+        "diecast_bracket_02": 24,
+        "diecast_bracket_00": 15,
+        "turned_hub_00": 19,
+        "cnc_stepped_block_03": 17,
+        "cnc_flange_plate_01": 18
+      },
+      "finishes": {
+        "electroplated": 335,
+        "brushed": 308,
+        "matte": 57
+      },
+      "backgrounds": {
+        "conveyor": 218,
+        "wood": 141,
+        "bench": 181,
+        "board_bright": 60,
+        "board": 100
+      },
+      "mean_render_s": 1.3062428571428573,
+      "mean_cpu_prep_s": 8.396464285714286,
+      "hard_negative_images_visible(>=200px)": {
+        "fabric_sheet": 130,
+        "frosted": 43,
+        "plastic_block": 30,
+        "engraving": 115,
+        "toolmarks": 58,
+        "zipper_tape": 107,
+        "zipper_teeth_plastic": 21,
+        "glove": 26,
+        "zipper_teeth_metal": 57,
+        "lasermark": 64,
+        "ejector": 15,
+        "skin": 34,
+        "adhesive_tape": 54
+      },
+      "hard_negative_pixel_fraction": {
+        "fabric_sheet": 0.09411959648132324,
+        "frosted": 0.001146984100341797,
+        "plastic_block": 0.0029363318852015903,
+        "engraving": 0.0016386127471923828,
+        "toolmarks": 0.00527097293308803,
+        "zipper_tape": 0.015531293324061803,
+        "zipper_teeth_plastic": 0.0009008053370884487,
+        "glove": 0.002590224402291434,
+        "zipper_teeth_metal": 0.0027204881395612446,
+        "lasermark": 0.0012076364244733538,
+        "ejector": 0.00028487069266183035,
+        "skin": 0.0034379523141043525,
+        "adhesive_tape": 0.00939723151070731
+      },
+      "images_with_any_distractor_visible": 310,
+      "images_with_any_good_feature_visible": 253,
+      "wide_views": 78
+    },
+    "val": {
+      "n_images": 150,
+      "good_images(no visible defect)": 34,
+      "images_with_class": {
+        "scratch": 52,
+        "dent_pit": 44,
+        "burr_chip": 33,
+        "stain_blister": 39
+      },
+      "visible_instances_by_class": {
+        "dent_pit": 49,
+        "scratch": 55,
+        "stain_blister": 43,
+        "burr_chip": 39
+      },
+      "tiny_instances(<64px)_by_class": {
+        "scratch": 4,
+        "burr_chip": 14,
+        "dent_pit": 9,
+        "stain_blister": 3
+      },
+      "placed_instances_by_subtype": {
+        "pinhole_pits": 39,
+        "scratch": 71,
+        "dent": 24,
+        "stain": 42,
+        "burr": 15,
+        "blister": 15,
+        "chip": 37
+      },
+      "pixel_fraction": {
+        "background": 0.5595308939615885,
+        "good_metal": 0.43759143193562827,
+        "scratch": 0.0006743176778157553,
+        "dent_pit": 0.0007345326741536459,
+        "burr_chip": 0.00019707997639973959,
+        "stain_blister": 0.0012717437744140625
+      },
+      "camera_modes": {
+        "closeup": 67,
+        "oblique": 26,
+        "full": 57
+      },
+      "base_kinds": {
+        "step": 77,
+        "procedural": 73
+      },
+      "bases": {
+        "step_diamond_knurl": 18,
+        "cnc_stepped_block_04": 6,
+        "step_ykk_u50": 21,
+        "step_hex_dots": 19,
+        "turned_hub_04": 4,
+        "cnc_flange_plate_01": 4,
+        "turned_hub_01": 7,
+        "step_arc_ribs": 19,
+        "diecast_bracket_03": 3,
+        "cnc_stepped_block_03": 3,
+        "turned_hub_00": 4,
+        "turned_hub_03": 5,
+        "cnc_flange_plate_02": 6,
+        "cnc_flange_plate_04": 4,
+        "diecast_bracket_00": 3,
+        "cnc_stepped_block_02": 7,
+        "cnc_stepped_block_01": 2,
+        "diecast_bracket_02": 2,
+        "cnc_flange_plate_03": 2,
+        "diecast_bracket_04": 5,
+        "cnc_flange_plate_00": 4,
+        "diecast_bracket_01": 1,
+        "cnc_stepped_block_00": 1
+      },
+      "finishes": {
+        "electroplated": 68,
+        "brushed": 68,
+        "matte": 14
+      },
+      "backgrounds": {
+        "conveyor": 59,
+        "board_bright": 12,
+        "bench": 43,
+        "board": 22,
+        "wood": 14
+      },
+      "mean_render_s": 1.2739466666666666,
+      "mean_cpu_prep_s": 7.489279999999999,
+      "hard_negative_images_visible(>=200px)": {
+        "fabric_sheet": 27,
+        "adhesive_tape": 17,
+        "lasermark": 17,
+        "engraving": 34,
+        "toolmarks": 12,
+        "skin": 12,
+        "plastic_block": 6,
+        "frosted": 13,
+        "glove": 5,
+        "zipper_tape": 18,
+        "zipper_teeth_metal": 10,
+        "ejector": 3,
+        "zipper_teeth_plastic": 4
+      },
+      "hard_negative_pixel_fraction": {
+        "fabric_sheet": 0.08070562998453776,
+        "adhesive_tape": 0.013697789510091147,
+        "lasermark": 0.00042024612426757815,
+        "engraving": 0.0015289751688639323,
+        "toolmarks": 0.001258246103922526,
+        "skin": 0.0067225964864095055,
+        "plastic_block": 0.0015498415629069011,
+        "frosted": 0.0009509658813476562,
+        "glove": 0.0025981267293294272,
+        "zipper_tape": 0.012357196807861327,
+        "zipper_teeth_metal": 0.002000738779703776,
+        "ejector": 1.4858245849609375e-05,
+        "zipper_teeth_plastic": 0.0002966181437174479
+      },
+      "images_with_any_distractor_visible": 63,
+      "images_with_any_good_feature_visible": 63,
+      "wide_views": 22
+    },
+    "val_good": {
+      "n_images": 100,
+      "good_images(no visible defect)": 100,
+      "images_with_class": {
+        "scratch": 0,
+        "dent_pit": 0,
+        "burr_chip": 0,
+        "stain_blister": 0
+      },
+      "visible_instances_by_class": {},
+      "tiny_instances(<64px)_by_class": {},
+      "placed_instances_by_subtype": {},
+      "pixel_fraction": {
+        "background": 0.5211071014404297,
+        "good_metal": 0.4788928985595703,
+        "scratch": 0.0,
+        "dent_pit": 0.0,
+        "burr_chip": 0.0,
+        "stain_blister": 0.0
+      },
+      "camera_modes": {
+        "full": 40,
+        "oblique": 16,
+        "closeup": 44
+      },
+      "base_kinds": {
+        "step": 42,
+        "procedural": 58
+      },
+      "bases": {
+        "step_ykk_u50": 8,
+        "diecast_bracket_01": 3,
+        "diecast_bracket_00": 4,
+        "step_arc_ribs": 12,
+        "turned_hub_01": 5,
+        "diecast_bracket_03": 4,
+        "step_hex_dots": 16,
+        "cnc_stepped_block_00": 5,
+        "diecast_bracket_02": 2,
+        "diecast_bracket_04": 5,
+        "step_diamond_knurl": 6,
+        "cnc_stepped_block_03": 5,
+        "cnc_flange_plate_02": 3,
+        "cnc_stepped_block_01": 2,
+        "cnc_stepped_block_02": 1,
+        "cnc_flange_plate_00": 5,
+        "cnc_flange_plate_03": 2,
+        "turned_hub_00": 4,
+        "cnc_flange_plate_01": 3,
+        "cnc_stepped_block_04": 3,
+        "turned_hub_04": 1,
+        "cnc_flange_plate_04": 1
+      },
+      "finishes": {
+        "electroplated": 50,
+        "matte": 7,
+        "brushed": 43
+      },
+      "backgrounds": {
+        "bench": 17,
+        "board": 14,
+        "conveyor": 36,
+        "board_bright": 10,
+        "wood": 23
+      },
+      "mean_render_s": 0.91203,
+      "mean_cpu_prep_s": 6.903449999999999,
+      "hard_negative_images_visible(>=200px)": {
+        "lasermark": 14,
+        "adhesive_tape": 8,
+        "fabric_sheet": 16,
+        "zipper_tape": 12,
+        "zipper_teeth_plastic": 3,
+        "toolmarks": 9,
+        "frosted": 7,
+        "ejector": 5,
+        "engraving": 26,
+        "zipper_teeth_metal": 6,
+        "skin": 7,
+        "plastic_block": 7,
+        "glove": 3
+      },
+      "hard_negative_pixel_fraction": {
+        "lasermark": 0.0008987998962402344,
+        "adhesive_tape": 0.008550806045532227,
+        "fabric_sheet": 0.09031258583068848,
+        "zipper_tape": 0.011901302337646484,
+        "zipper_teeth_plastic": 0.0008251857757568359,
+        "toolmarks": 0.0035723400115966796,
+        "frosted": 0.004773550033569336,
+        "ejector": 0.0028485774993896483,
+        "engraving": 0.0037493610382080076,
+        "zipper_teeth_metal": 0.0010120296478271485,
+        "skin": 0.00142242431640625,
+        "plastic_block": 0.002694673538208008,
+        "glove": 0.00502981185913086
+      },
+      "images_with_any_distractor_visible": 44,
+      "images_with_any_good_feature_visible": 50,
+      "wide_views": 13
+    }
+  }
+}

@@ -1,0 +1,26 @@
+[gpu0_locked] resource=gpu0_train label=synthlab_aoi_v1_1 wait=7200s CUDA_VISIBLE_DEVICES=0 :: trainers/finetune_aoi_v11.py --epochs 12
+GPU 0: NVIDIA RTX PRO 6000 Blackwell Workstation Edition | train 1050+700 | val 150+150 | epochs 12
+init from checkpoints\aoi_v1\metal_aoi_defect_v1.pt (v1.0 best epoch 23): {'loaded': 'aoi_state_dict'}
+Ep 00 (v1.0 init) mIoUd4=0.726 recall=0.783 goodFPR@25=0.34 falseC/img=0.73 score=0.7543
+Ep 01/12 (140s) loss 0.1648/0.2969 | IoU sc=0.632 pit=0.740 chip=0.690 stain=0.792 mIoUd4=0.714 | recall=0.674 | goodFPR@25=0.19 falseC/img=0.36 | score=0.6941 *BEST* | VRAM 29465 MiB
+Ep 02/12 (68s) loss 0.1599/0.2904 | IoU sc=0.630 pit=0.655 chip=0.710 stain=0.802 mIoUd4=0.699 | recall=0.701 | goodFPR@25=0.23 falseC/img=0.33 | score=0.7003 *BEST* | VRAM 29465 MiB
+Ep 03/12 (73s) loss 0.1491/0.2813 | IoU sc=0.663 pit=0.710 chip=0.758 stain=0.816 mIoUd4=0.737 | recall=0.696 | goodFPR@25=0.13 falseC/img=0.31 | score=0.7163 *BEST* | VRAM 29465 MiB
+Ep 04/12 (70s) loss 0.1457/0.2703 | IoU sc=0.651 pit=0.805 chip=0.690 stain=0.902 mIoUd4=0.762 | recall=0.685 | goodFPR@25=0.08 falseC/img=0.12 | score=0.7235 *BEST* | VRAM 29465 MiB
+Ep 05/12 (69s) loss 0.1362/0.2634 | IoU sc=0.669 pit=0.780 chip=0.732 stain=0.817 mIoUd4=0.750 | recall=0.742 | goodFPR@25=0.17 falseC/img=0.23 | score=0.7459 *BEST* | VRAM 29465 MiB
+Ep 06/12 (70s) loss 0.1324/0.2404 | IoU sc=0.621 pit=0.823 chip=0.746 stain=0.819 mIoUd4=0.752 | recall=0.754 | goodFPR@25=0.17 falseC/img=0.25 | score=0.7530 *BEST* | VRAM 29465 MiB
+Ep 07/12 (72s) loss 0.1258/0.2471 | IoU sc=0.674 pit=0.808 chip=0.765 stain=0.837 mIoUd4=0.771 | recall=0.767 | goodFPR@25=0.26 falseC/img=0.31 | score=0.7691 *BEST* | VRAM 29465 MiB
+Ep 08/12 (72s) loss 0.1231/0.2261 | IoU sc=0.684 pit=0.811 chip=0.735 stain=0.823 mIoUd4=0.763 | recall=0.764 | goodFPR@25=0.15 falseC/img=0.16 | score=0.7638 | VRAM 29465 MiB
+Ep 09/12 (76s) loss 0.1183/0.2111 | IoU sc=0.693 pit=0.820 chip=0.755 stain=0.838 mIoUd4=0.776 | recall=0.767 | goodFPR@25=0.13 falseC/img=0.16 | score=0.7716 *BEST* | VRAM 28988 MiB
+Ep 10/12 (75s) loss 0.1113/0.2012 | IoU sc=0.703 pit=0.836 chip=0.755 stain=0.836 mIoUd4=0.783 | recall=0.780 | goodFPR@25=0.17 falseC/img=0.20 | score=0.7814 *BEST* | VRAM 28988 MiB
+Ep 11/12 (71s) loss 0.1112/0.1975 | IoU sc=0.707 pit=0.839 chip=0.755 stain=0.837 mIoUd4=0.784 | recall=0.778 | goodFPR@25=0.19 falseC/img=0.19 | score=0.7813 | VRAM 28988 MiB
+Ep 12/12 (72s) loss 0.1054/0.1950 | IoU sc=0.712 pit=0.841 chip=0.748 stain=0.840 mIoUd4=0.785 | recall=0.774 | goodFPR@25=0.17 falseC/img=0.21 | score=0.7794 | VRAM 28988 MiB
+
+best epoch 10 (score 0.7814); final per-set evaluation of v1.1 and v1.0
+  v1.1 on v1_val: mIoUd4=0.8147 recall=0.8142 image={'good_images': 19, 'good_part_fpr@8px': 0.0526, 'good_part_fpr@25px': 0.0526, 'good_part_fpr@64px': 0.0526, 'defect_images': 131, 'defect_image_recall': 0.9389, 'false_defect_components_per_image(>=8px)': 0.0733}
+Traceback (most recent call last):
+  File "E:\PhotoCAD-SynthLab\trainers\finetune_aoi_v11.py", line 179, in <module>
+    main()
+  File "E:\PhotoCAD-SynthLab\trainers\finetune_aoi_v11.py", line 145, in main
+    print(f"  v1.1 on {name}: mIoUd4={sm['mIoU_defect4']} recall={sm['instance'].get('mean_class_recall@20_tol1')} image={sm['image_level']}", flush=True)
+                                                                  ~~^^^^^^^^^^^^
+KeyError: 'instance'

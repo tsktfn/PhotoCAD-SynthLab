@@ -52,3 +52,37 @@ layer_2_render:
 layer_3_train: trainers/train_aoi.py
 layer_4_gates: [outputs/aoi_v1/aoi_20_samples_preview.jpg, eval_gates/aoi_metrics.py, eval_gates/aoi_showcase.py]
 layer_5_registry: model_registry/metal_aoi_defect/v1.0
+
+# ---------------------------------------------------------------------------------------------------------
+# v1.1 hard-negative recipe (generate.py --recipe v1_1; overrides["recipe"] = "v1_1"; v1 stream unchanged)
+# Motivation: v1.0 Gate 3 false alarms on embossed "YKK" letters, fingers, woven zipper tape and zipper teeth.
+# ---------------------------------------------------------------------------------------------------------
+v1_1:
+  rng_streams: {distractors: "seed + 79", good_features: "seed + 83"}
+  good_surface_features:   # class 1 good_metal (same UV texture-patch path as defects, label raster all 0)
+    p_part: 0.6
+    count: {1: 0.55, 2: 0.30, 3: 0.15}
+    per_family:
+      zipper: {engraving: 0.55, lasermark: 0.15, frosted: 0.22, toolmarks: 0.08}
+      cnc: {engraving: 0.30, lasermark: 0.24, frosted: 0.12, toolmarks: 0.34}
+      diecast: {engraving: 0.30, lasermark: 0.16, frosted: 0.14, ejector: 0.30, toolmarks: 0.10}
+    engraving: {content: "brand letters / part codes / digits / simple logos, 11 bold + 8 plain system fonts", char_h_mm: "0.8-4 (<= 0.38 x part width)",
+                mode: {deboss: 0.5, emboss: 0.36, line_engrave: 0.14}, depth_mm: "0.03-0.22", finish: [same, frosted, polished, paint-filled]}
+    lasermark: {content: "part number / lot code lines or DataMatrix-style 10-24 module codes", relief_mm: 0.003, colour: "dark anneal on bright metal, light on dark"}
+    frosted: {shape: [disc, rounded_rect, ring, band, logo], size_mm: "2-12", roughness_alpha: "0.28-0.62"}
+    ejector: {diameter_mm: "1.5-6", step_mm: "+-0.02-0.12", face: "turned rings 0.03-0.12 mm pitch"}
+    toolmarks: {region_mm: "3-14", arcs: "face-milling radius 4-50 mm, pitch 0.06-0.4 mm, 0.8-4 um", edge: feathered}
+    placement: ">= 93 % of the footprint on one connected flat chart patch (tilt <= 20 deg); retries shrink the marking on narrow parts"
+  distractors:             # class 0, real geometry, also traced by the exact-truth pass (exact occlusion)
+    p: {fabric_sheet: 0.20, zipper_chain: 0.22, fingers: 0.28, adhesive_tape: 0.18, plastic_block: 0.10}
+    fabric_sheet: "woven tile (plain / twill) recoloured to 9 cloth colours, folds 0.4-4 mm, flat where the part and other objects rest; plate lowered to -1.5 mm"
+    zipper_chain: "#3 / #5 / #8 chain beside the part (gap 0.3-8 mm): two woven tapes + interlocking rounded teeth, metal (brass / nickel / antique brass / gunmetal / aluminium) 70 %, moulded plastic 30 %"
+    fingers: "1-4 tapered fingers lying beside the part (gap 0.4-6 mm) or 1-2 pinching over the part edge; bare skin (5 tones, nail, knuckle creases, fingerprint) 60 %, nitrile / latex / cotton gloves 40 %; dropped if they would crowd the lens"
+    adhesive_tape: [masking paper (marker writing), painter's blue, black / red PVC, Kapton, warning stripes]
+    plastic_block: [POM white / black, nylon, ABS grey, PU orange, ESD blue]
+  wide_handheld_view: "full views with distractors: 50 % widened to part fill 0.36-0.62 (hand-held phone style)"
+  aux_map: "datasets/aoi_v1_1/<split>/aux/*.png -- 1 fabric, 2 zipper tape, 3/4 metal/plastic teeth, 5 skin, 6 glove, 7 tape, 8 block, 11-15 good features (analysis only)"
+  seeds: {train: "7_200_000 + 37 i", val: "7_970_000 + 53 i", val_good: "7_990_000 + 61 i", preview: "8_600_000 + 67 i"}
+  dataset: {path: datasets/aoi_v1_1, train: 700, val: 150, val_good_eval_only: 100}
+  code: [recipes_geom/step_aoi_defect/good_features.py, studio_render/distractors_cpu.py, recipes_geom/step_aoi_defect/scene_assets.py]
+  training: "trainers/finetune_aoi_v11.py: init v1.0, train on aoi_v1/train + aoi_v1_1/train"
