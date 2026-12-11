@@ -1,0 +1,1292 @@
+{
+  "model": "DINOv2DetailSegNet (facebook/dinov2-base ViT-B/14 + High-Res Spatial Detail FPN)",
+  "license": "Apache-2.0 (backbone & transformers) + BSD (PyTorch)",
+  "params_millions": 90.54,
+  "train_samples": 1800,
+  "val_samples": 200,
+  "val_hard_samples": 121,
+  "hard_subset_rule": "metal_clipped_pct >= 5.0 OR cam_tilt_deg >= 25.0",
+  "best_epoch": 24,
+  "total_epochs": 28,
+  "train_duration_min": 41.6,
+  "gpu0_peak_vram_mib": 29772,
+  "inference_latency_1024": {
+    "bf16_1024_ms": 22.73,
+    "fp32_1024_ms": 39.88
+  },
+  "checkpoint_pt": "E:\\PhotoCAD-SynthLab\\checkpoints\\best_model.pt",
+  "checkpoint_onnx": "E:\\PhotoCAD-SynthLab\\checkpoints\\best_model.onnx",
+  "val_all_metrics": {
+    "mIoU_all5": 0.9792,
+    "mIoU_fg4": 0.9744,
+    "per_class_iou": {
+      "background": 0.9988,
+      "metal_body": 0.9783,
+      "see_through_hole": 0.9788,
+      "rail_bevel_slope": 0.9578,
+      "frosted_recess": 0.9826
+    },
+    "boundary_f1_mean_fg4": 0.9852,
+    "per_class_boundary_f1": {
+      "metal_body": 0.983,
+      "see_through_hole": 0.9853,
+      "rail_bevel_slope": 0.9845,
+      "frosted_recess": 0.9881
+    },
+    "pixel_acc": 0.9971
+  },
+  "val_hard_metrics": {
+    "mIoU_all5": 0.978,
+    "mIoU_fg4": 0.9728,
+    "per_class_iou": {
+      "background": 0.9987,
+      "metal_body": 0.9776,
+      "see_through_hole": 0.9768,
+      "rail_bevel_slope": 0.9552,
+      "frosted_recess": 0.9815
+    },
+    "boundary_f1_mean_fg4": 0.9831,
+    "per_class_boundary_f1": {
+      "metal_body": 0.9804,
+      "see_through_hole": 0.9803,
+      "rail_bevel_slope": 0.9844,
+      "frosted_recess": 0.9872
+    },
+    "pixel_acc": 0.9971
+  },
+  "final_val_loss": 0.0178,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.2654,
+      "val_loss": 0.1226,
+      "val_all": {
+        "mIoU_all5": 0.8925,
+        "mIoU_fg4": 0.8669,
+        "per_class_iou": {
+          "background": 0.9949,
+          "metal_body": 0.8877,
+          "see_through_hole": 0.9074,
+          "rail_bevel_slope": 0.7468,
+          "frosted_recess": 0.9257
+        },
+        "boundary_f1_mean_fg4": null,
+        "per_class_boundary_f1": {
+          "metal_body": null,
+          "see_through_hole": null,
+          "rail_bevel_slope": null,
+          "frosted_recess": null
+        },
+        "pixel_acc": 0.9844
+      },
+      "val_hard": {
+        "mIoU_all5": 0.8947,
+        "mIoU_fg4": 0.8696,
+        "per_class_iou": {
+          "background": 0.9949,
+          "metal_body": 0.8956,
+          "see_through_hole": 0.8985,
+          "rail_bevel_slope": 0.7595,
+          "frosted_recess": 0.9248
+        },
+        "boundary_f1_mean_fg4": null,
+        "per_class_boundary_f1": {
+          "metal_body": null,
+          "see_through_hole": null,
+          "rail_bevel_slope": null,
+          "frosted_recess": null
+        },
+        "pixel_acc": 0.9859
+      },
+      "epoch_s": 142.4
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.1222,
+      "val_loss": 0.0759,
+      "val_all": {
+        "mIoU_all5": 0.9163,
+        "mIoU_fg4": 0.8962,
+        "per_class_iou": {
+          "background": 0.9967,
+          "metal_body": 0.918,
+          "see_through_hole": 0.8932,
+          "rail_bevel_slope": 0.8189,
+          "frosted_recess": 0.9548
+        },
+        "boundary_f1_mean_fg4": null,
+        "per_class_boundary_f1": {
+          "metal_body": null,
+          "see_through_hole": null,
+          "rail_bevel_slope": null,
+          "frosted_recess": null
+        },
+        "pixel_acc": 0.9892
+      },
+      "val_hard": {
+        "mIoU_all5": 0.9167,
+        "mIoU_fg4": 0.8967,
+        "per_class_iou": {
+          "background": 0.9967,
+          "metal_body": 0.922,
+          "see_through_hole": 0.8831,
+          "rail_bevel_slope": 0.828,
+          "frosted_recess": 0.9537
+        },
+        "boundary_f1_mean_fg4": null,
+        "per_class_boundary_f1": {
+          "metal_body": null,
+          "see_through_hole": null,
+          "rail_bevel_slope": null,
+          "frosted_recess": null
+        },
+        "pixel_acc": 0.99
+      },
+      "epoch_s": 73.6
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.1048,
+      "val_loss": 0.0602,
+      "val_all": {
+        "mIoU_all5": 0.9422,
+        "mIoU_fg4": 0.9284,
+        "per_class_iou": {
+          "background": 0.9972,
+          "metal_body": 0.9468,
+          "see_through_hole": 0.9411,
+          "rail_bevel_slope": 0.8745,
+          "frosted_recess": 0.9514
+        },
+        "boundary_f1_mean_fg4": null,
+        "per_class_boundary_f1": {
+          "metal_body": null,
+          "see_through_hole": null,
+          "rail_bevel_slope": null,
+          "frosted_recess": null
+        },
+        "pixel_acc": 0.9925
+      },
+      "val_hard": {
+        "mIoU_all5": 0.9394,
+        "mIoU_fg4": 0.9249,
+        "per_class_iou": {
+          "background": 0.9971,
+          "metal_body": 0.9465,
+          "see_through_hole": 0.9353,
+          "rail_bevel_slope": 0.8688,
+          "frosted_recess": 0.9492
+        },
+        "boundary_f1_mean_fg4": null,
+        "per_class_boundary_f1": {
+          "metal_body": null,
+          "see_through_hole": null,
+          "rail_bevel_slope": null,
+          "frosted_recess": null
+        },
+        "pixel_acc": 0.9926
+      },
+      "epoch_s": 85.5
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.0794,
+      "val_loss": 0.0561,
+      "val_all": {
+        "mIoU_all5": 0.9368,
+        "mIoU_fg4": 0.9218,
+        "per_class_iou": {
+          "background": 0.997,
+          "metal_body": 0.9325,
+          "see_through_hole": 0.9463,
+          "rail_bevel_slope": 0.8481,
+          "frosted_recess": 0.9604
+        },
+        "boundary_f1_mean_fg4": null,
+        "per_class_boundary_f1": {
+          "metal_body": null,
+          "see_through_hole": null,
+          "rail_bevel_slope": null,
+          "frosted_recess": null
+        },
+        "pixel_acc": 0.9912
+      },
+      "val_hard": {
+        "mIoU_all5": 0.9315,
+        "mIoU_fg4": 0.9151,
+        "per_class_iou": {
+          "background": 0.9969,
+          "metal_body": 0.9297,
+          "see_through_hole": 0.9374,
+          "rail_bevel_slope": 0.8365,
+          "frosted_recess": 0.9568
+        },
+        "boundary_f1_mean_fg4": null,
+        "per_class_boundary_f1": {
+          "metal_body": null,
+          "see_through_hole": null,
+          "rail_bevel_slope": null,
+          "frosted_recess": null
+        },
+        "pixel_acc": 0.9911
+      },
+      "epoch_s": 86.7
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.072,
+      "val_loss": 0.0448,
+      "val_all": {
+        "mIoU_all5": 0.9531,
+        "mIoU_fg4": 0.942,
+        "per_class_iou": {
+          "background": 0.9974,
+          "metal_body": 0.9516,
+          "see_through_hole": 0.9541,
+          "rail_bevel_slope": 0.9026,
+          "frosted_recess": 0.9597
+        },
+        "boundary_f1_mean_fg4": null,
+        "per_class_boundary_f1": {
+          "metal_body": null,
+          "see_through_hole": null,
+          "rail_bevel_slope": null,
+          "frosted_recess": null
+        },
+        "pixel_acc": 0.9935
+      },
+      "val_hard": {
+        "mIoU_all5": 0.9516,
+        "mIoU_fg4": 0.9401,
+        "per_class_iou": {
+          "background": 0.9974,
+          "metal_body": 0.9529,
+          "see_through_hole": 0.9462,
+          "rail_bevel_slope": 0.8997,
+          "frosted_recess": 0.9617
+        },
+        "boundary_f1_mean_fg4": null,
+        "per_class_boundary_f1": {
+          "metal_body": null,
+          "see_through_hole": null,
+          "rail_bevel_slope": null,
+          "frosted_recess": null
+        },
+        "pixel_acc": 0.9938
+      },
+      "epoch_s": 87.0
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.0658,
+      "val_loss": 0.0372,
+      "val_all": {
+        "mIoU_all5": 0.9582,
+        "mIoU_fg4": 0.9484,
+        "per_class_iou": {
+          "background": 0.9975,
+          "metal_body": 0.9565,
+          "see_through_hole": 0.9556,
+          "rail_bevel_slope": 0.9134,
+          "frosted_recess": 0.968
+        },
+        "boundary_f1_mean_fg4": null,
+        "per_class_boundary_f1": {
+          "metal_body": null,
+          "see_through_hole": null,
+          "rail_bevel_slope": null,
+          "frosted_recess": null
+        },
+        "pixel_acc": 0.9942
+      },
+      "val_hard": {
+        "mIoU_all5": 0.9546,
+        "mIoU_fg4": 0.9439,
+        "per_class_iou": {
+          "background": 0.9974,
+          "metal_body": 0.9541,
+          "see_through_hole": 0.9483,
+          "rail_bevel_slope": 0.9074,
+          "frosted_recess": 0.9658
+        },
+        "boundary_f1_mean_fg4": null,
+        "per_class_boundary_f1": {
+          "metal_body": null,
+          "see_through_hole": null,
+          "rail_bevel_slope": null,
+          "frosted_recess": null
+        },
+        "pixel_acc": 0.9941
+      },
+      "epoch_s": 87.8
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.0613,
+      "val_loss": 0.0354,
+      "val_all": {
+        "mIoU_all5": 0.9601,
+        "mIoU_fg4": 0.9506,
+        "per_class_iou": {
+          "background": 0.998,
+          "metal_body": 0.9595,
+          "see_through_hole": 0.96,
+          "rail_bevel_slope": 0.9119,
+          "frosted_recess": 0.971
+        },
+        "boundary_f1_mean_fg4": null,
+        "per_class_boundary_f1": {
+          "metal_body": null,
+          "see_through_hole": null,
+          "rail_bevel_slope": null,
+          "frosted_recess": null
+        },
+        "pixel_acc": 0.9946
+      },
+      "val_hard": {
+        "mIoU_all5": 0.9584,
+        "mIoU_fg4": 0.9485,
+        "per_class_iou": {
+          "background": 0.9979,
+          "metal_body": 0.9591,
+          "see_through_hole": 0.9579,
+          "rail_bevel_slope": 0.9091,
+          "frosted_recess": 0.9679
+        },
+        "boundary_f1_mean_fg4": null,
+        "per_class_boundary_f1": {
+          "metal_body": null,
+          "see_through_hole": null,
+          "rail_bevel_slope": null,
+          "frosted_recess": null
+        },
+        "pixel_acc": 0.9947
+      },
+      "epoch_s": 86.8
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.0581,
+      "val_loss": 0.0308,
+      "val_all": {
+        "mIoU_all5": 0.9625,
+        "mIoU_fg4": 0.9539,
+        "per_class_iou": {
+          "background": 0.9971,
+          "metal_body": 0.9575,
+          "see_through_hole": 0.9613,
+          "rail_bevel_slope": 0.9275,
+          "frosted_recess": 0.9693
+        },
+        "boundary_f1_mean_fg4": null,
+        "per_class_boundary_f1": {
+          "metal_body": null,
+          "see_through_hole": null,
+          "rail_bevel_slope": null,
+          "frosted_recess": null
+        },
+        "pixel_acc": 0.9944
+      },
+      "val_hard": {
+        "mIoU_all5": 0.961,
+        "mIoU_fg4": 0.952,
+        "per_class_iou": {
+          "background": 0.9969,
+          "metal_body": 0.956,
+          "see_through_hole": 0.9572,
+          "rail_bevel_slope": 0.9266,
+          "frosted_recess": 0.9683
+        },
+        "boundary_f1_mean_fg4": null,
+        "per_class_boundary_f1": {
+          "metal_body": null,
+          "see_through_hole": null,
+          "rail_bevel_slope": null,
+          "frosted_recess": null
+        },
+        "pixel_acc": 0.9944
+      },
+      "epoch_s": 87.7
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.0522,
+      "val_loss": 0.0304,
+      "val_all": {
+        "mIoU_all5": 0.9654,
+        "mIoU_fg4": 0.9571,
+        "per_class_iou": {
+          "background": 0.9983,
+          "metal_body": 0.9659,
+          "see_through_hole": 0.9642,
+          "rail_bevel_slope": 0.9264,
+          "frosted_recess": 0.972
+        },
+        "boundary_f1_mean_fg4": null,
+        "per_class_boundary_f1": {
+          "metal_body": null,
+          "see_through_hole": null,
+          "rail_bevel_slope": null,
+          "frosted_recess": null
+        },
+        "pixel_acc": 0.9954
+      },
+      "val_hard": {
+        "mIoU_all5": 0.9626,
+        "mIoU_fg4": 0.9537,
+        "per_class_iou": {
+          "background": 0.9982,
+          "metal_body": 0.9651,
+          "see_through_hole": 0.9594,
+          "rail_bevel_slope": 0.9215,
+          "frosted_recess": 0.969
+        },
+        "boundary_f1_mean_fg4": null,
+        "per_class_boundary_f1": {
+          "metal_body": null,
+          "see_through_hole": null,
+          "rail_bevel_slope": null,
+          "frosted_recess": null
+        },
+        "pixel_acc": 0.9954
+      },
+      "epoch_s": 87.3
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.0508,
+      "val_loss": 0.0314,
+      "val_all": {
+        "mIoU_all5": 0.9627,
+        "mIoU_fg4": 0.954,
+        "per_class_iou": {
+          "background": 0.9977,
+          "metal_body": 0.9614,
+          "see_through_hole": 0.9655,
+          "rail_bevel_slope": 0.9201,
+          "frosted_recess": 0.9691
+        },
+        "boundary_f1_mean_fg4": null,
+        "per_class_boundary_f1": {
+          "metal_body": null,
+          "see_through_hole": null,
+          "rail_bevel_slope": null,
+          "frosted_recess": null
+        },
+        "pixel_acc": 0.9948
+      },
+      "val_hard": {
+        "mIoU_all5": 0.9606,
+        "mIoU_fg4": 0.9514,
+        "per_class_iou": {
+          "background": 0.9975,
+          "metal_body": 0.9598,
+          "see_through_hole": 0.9624,
+          "rail_bevel_slope": 0.916,
+          "frosted_recess": 0.9672
+        },
+        "boundary_f1_mean_fg4": null,
+        "per_class_boundary_f1": {
+          "metal_body": null,
+          "see_through_hole": null,
+          "rail_bevel_slope": null,
+          "frosted_recess": null
+        },
+        "pixel_acc": 0.9947
+      },
+      "epoch_s": 86.4
+    },
+    {
+      "epoch": 11,
+      "train_loss": 0.0489,
+      "val_loss": 0.0283,
+      "val_all": {
+        "mIoU_all5": 0.9668,
+        "mIoU_fg4": 0.9595,
+        "per_class_iou": {
+          "background": 0.9961,
+          "metal_body": 0.9561,
+          "see_through_hole": 0.9658,
+          "rail_bevel_slope": 0.9398,
+          "frosted_recess": 0.9763
+        },
+        "boundary_f1_mean_fg4": null,
+        "per_class_boundary_f1": {
+          "metal_body": null,
+          "see_through_hole": null,
+          "rail_bevel_slope": null,
+          "frosted_recess": null
+        },
+        "pixel_acc": 0.9942
+      },
+      "val_hard": {
+        "mIoU_all5": 0.965,
+        "mIoU_fg4": 0.9572,
+        "per_class_iou": {
+          "background": 0.9961,
+          "metal_body": 0.9553,
+          "see_through_hole": 0.9604,
+          "rail_bevel_slope": 0.9386,
+          "frosted_recess": 0.9743
+        },
+        "boundary_f1_mean_fg4": null,
+        "per_class_boundary_f1": {
+          "metal_body": null,
+          "see_through_hole": null,
+          "rail_bevel_slope": null,
+          "frosted_recess": null
+        },
+        "pixel_acc": 0.9943
+      },
+      "epoch_s": 86.2
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.0468,
+      "val_loss": 0.029,
+      "val_all": {
+        "mIoU_all5": 0.9638,
+        "mIoU_fg4": 0.9553,
+        "per_class_iou": {
+          "background": 0.9979,
+          "metal_body": 0.9617,
+          "see_through_hole": 0.9665,
+          "rail_bevel_slope": 0.9329,
+          "frosted_recess": 0.9602
+        },
+        "boundary_f1_mean_fg4": null,
+        "per_class_boundary_f1": {
+          "metal_body": null,
+          "see_through_hole": null,
+          "rail_bevel_slope": null,
+          "frosted_recess": null
+        },
+        "pixel_acc": 0.9949
+      },
+      "val_hard": {
+        "mIoU_all5": 0.9644,
+        "mIoU_fg4": 0.956,
+        "per_class_iou": {
+          "background": 0.9979,
+          "metal_body": 0.9638,
+          "see_through_hole": 0.9641,
+          "rail_bevel_slope": 0.9283,
+          "frosted_recess": 0.968
+        },
+        "boundary_f1_mean_fg4": null,
+        "per_class_boundary_f1": {
+          "metal_body": null,
+          "see_through_hole": null,
+          "rail_bevel_slope": null,
+          "frosted_recess": null
+        },
+        "pixel_acc": 0.9953
+      },
+      "epoch_s": 86.3
+    },
+    {
+      "epoch": 13,
+      "train_loss": 0.0448,
+      "val_loss": 0.0256,
+      "val_all": {
+        "mIoU_all5": 0.9712,
+        "mIoU_fg4": 0.9646,
+        "per_class_iou": {
+          "background": 0.9978,
+          "metal_body": 0.9675,
+          "see_through_hole": 0.9718,
+          "rail_bevel_slope": 0.943,
+          "frosted_recess": 0.9761
+        },
+        "boundary_f1_mean_fg4": null,
+        "per_class_boundary_f1": {
+          "metal_body": null,
+          "see_through_hole": null,
+          "rail_bevel_slope": null,
+          "frosted_recess": null
+        },
+        "pixel_acc": 0.9957
+      },
+      "val_hard": {
+        "mIoU_all5": 0.9696,
+        "mIoU_fg4": 0.9626,
+        "per_class_iou": {
+          "background": 0.9976,
+          "metal_body": 0.9662,
+          "see_through_hole": 0.9696,
+          "rail_bevel_slope": 0.9397,
+          "frosted_recess": 0.9749
+        },
+        "boundary_f1_mean_fg4": null,
+        "per_class_boundary_f1": {
+          "metal_body": null,
+          "see_through_hole": null,
+          "rail_bevel_slope": null,
+          "frosted_recess": null
+        },
+        "pixel_acc": 0.9957
+      },
+      "epoch_s": 86.8
+    },
+    {
+      "epoch": 14,
+      "train_loss": 0.042,
+      "val_loss": 0.0247,
+      "val_all": {
+        "mIoU_all5": 0.9686,
+        "mIoU_fg4": 0.9614,
+        "per_class_iou": {
+          "background": 0.9976,
+          "metal_body": 0.9652,
+          "see_through_hole": 0.9687,
+          "rail_bevel_slope": 0.9371,
+          "frosted_recess": 0.9746
+        },
+        "boundary_f1_mean_fg4": null,
+        "per_class_boundary_f1": {
+          "metal_body": null,
+          "see_through_hole": null,
+          "rail_bevel_slope": null,
+          "frosted_recess": null
+        },
+        "pixel_acc": 0.9954
+      },
+      "val_hard": {
+        "mIoU_all5": 0.9668,
+        "mIoU_fg4": 0.9592,
+        "per_class_iou": {
+          "background": 0.9974,
+          "metal_body": 0.9633,
+          "see_through_hole": 0.9669,
+          "rail_bevel_slope": 0.9344,
+          "frosted_recess": 0.9721
+        },
+        "boundary_f1_mean_fg4": null,
+        "per_class_boundary_f1": {
+          "metal_body": null,
+          "see_through_hole": null,
+          "rail_bevel_slope": null,
+          "frosted_recess": null
+        },
+        "pixel_acc": 0.9953
+      },
+      "epoch_s": 87.1
+    },
+    {
+      "epoch": 15,
+      "train_loss": 0.0407,
+      "val_loss": 0.0217,
+      "val_all": {
+        "mIoU_all5": 0.9741,
+        "mIoU_fg4": 0.968,
+        "per_class_iou": {
+          "background": 0.9985,
+          "metal_body": 0.9734,
+          "see_through_hole": 0.9734,
+          "rail_bevel_slope": 0.9458,
+          "frosted_recess": 0.9793
+        },
+        "boundary_f1_mean_fg4": null,
+        "per_class_boundary_f1": {
+          "metal_body": null,
+          "see_through_hole": null,
+          "rail_bevel_slope": null,
+          "frosted_recess": null
+        },
+        "pixel_acc": 0.9965
+      },
+      "val_hard": {
+        "mIoU_all5": 0.9722,
+        "mIoU_fg4": 0.9657,
+        "per_class_iou": {
+          "background": 0.9984,
+          "metal_body": 0.9721,
+          "see_through_hole": 0.9713,
+          "rail_bevel_slope": 0.9422,
+          "frosted_recess": 0.9772
+        },
+        "boundary_f1_mean_fg4": null,
+        "per_class_boundary_f1": {
+          "metal_body": null,
+          "see_through_hole": null,
+          "rail_bevel_slope": null,
+          "frosted_recess": null
+        },
+        "pixel_acc": 0.9964
+      },
+      "epoch_s": 88.2
+    },
+    {
+      "epoch": 16,
+      "train_loss": 0.0396,
+      "val_loss": 0.0213,
+      "val_all": {
+        "mIoU_all5": 0.9745,
+        "mIoU_fg4": 0.9685,
+        "per_class_iou": {
+          "background": 0.9983,
+          "metal_body": 0.9724,
+          "see_through_hole": 0.9743,
+          "rail_bevel_slope": 0.9487,
+          "frosted_recess": 0.9786
+        },
+        "boundary_f1_mean_fg4": null,
+        "per_class_boundary_f1": {
+          "metal_body": null,
+          "see_through_hole": null,
+          "rail_bevel_slope": null,
+          "frosted_recess": null
+        },
+        "pixel_acc": 0.9964
+      },
+      "val_hard": {
+        "mIoU_all5": 0.9736,
+        "mIoU_fg4": 0.9674,
+        "per_class_iou": {
+          "background": 0.9983,
+          "metal_body": 0.9721,
+          "see_through_hole": 0.972,
+          "rail_bevel_slope": 0.9479,
+          "frosted_recess": 0.9775
+        },
+        "boundary_f1_mean_fg4": null,
+        "per_class_boundary_f1": {
+          "metal_body": null,
+          "see_through_hole": null,
+          "rail_bevel_slope": null,
+          "frosted_recess": null
+        },
+        "pixel_acc": 0.9965
+      },
+      "epoch_s": 87.0
+    },
+    {
+      "epoch": 17,
+      "train_loss": 0.0374,
+      "val_loss": 0.0197,
+      "val_all": {
+        "mIoU_all5": 0.9759,
+        "mIoU_fg4": 0.9703,
+        "per_class_iou": {
+          "background": 0.9985,
+          "metal_body": 0.9742,
+          "see_through_hole": 0.9761,
+          "rail_bevel_slope": 0.9497,
+          "frosted_recess": 0.9812
+        },
+        "boundary_f1_mean_fg4": null,
+        "per_class_boundary_f1": {
+          "metal_body": null,
+          "see_through_hole": null,
+          "rail_bevel_slope": null,
+          "frosted_recess": null
+        },
+        "pixel_acc": 0.9966
+      },
+      "val_hard": {
+        "mIoU_all5": 0.9751,
+        "mIoU_fg4": 0.9692,
+        "per_class_iou": {
+          "background": 0.9985,
+          "metal_body": 0.9739,
+          "see_through_hole": 0.9742,
+          "rail_bevel_slope": 0.9487,
+          "frosted_recess": 0.9799
+        },
+        "boundary_f1_mean_fg4": null,
+        "per_class_boundary_f1": {
+          "metal_body": null,
+          "see_through_hole": null,
+          "rail_bevel_slope": null,
+          "frosted_recess": null
+        },
+        "pixel_acc": 0.9967
+      },
+      "epoch_s": 87.5
+    },
+    {
+      "epoch": 18,
+      "train_loss": 0.0368,
+      "val_loss": 0.0224,
+      "val_all": {
+        "mIoU_all5": 0.9729,
+        "mIoU_fg4": 0.9666,
+        "per_class_iou": {
+          "background": 0.9983,
+          "metal_body": 0.9714,
+          "see_through_hole": 0.9755,
+          "rail_bevel_slope": 0.9424,
+          "frosted_recess": 0.9769
+        },
+        "boundary_f1_mean_fg4": null,
+        "per_class_boundary_f1": {
+          "metal_body": null,
+          "see_through_hole": null,
+          "rail_bevel_slope": null,
+          "frosted_recess": null
+        },
+        "pixel_acc": 0.9962
+      },
+      "val_hard": {
+        "mIoU_all5": 0.9718,
+        "mIoU_fg4": 0.9652,
+        "per_class_iou": {
+          "background": 0.9982,
+          "metal_body": 0.9712,
+          "see_through_hole": 0.9728,
+          "rail_bevel_slope": 0.9414,
+          "frosted_recess": 0.9752
+        },
+        "boundary_f1_mean_fg4": null,
+        "per_class_boundary_f1": {
+          "metal_body": null,
+          "see_through_hole": null,
+          "rail_bevel_slope": null,
+          "frosted_recess": null
+        },
+        "pixel_acc": 0.9963
+      },
+      "epoch_s": 87.5
+    },
+    {
+      "epoch": 19,
+      "train_loss": 0.0353,
+      "val_loss": 0.0207,
+      "val_all": {
+        "mIoU_all5": 0.9744,
+        "mIoU_fg4": 0.9683,
+        "per_class_iou": {
+          "background": 0.9987,
+          "metal_body": 0.9746,
+          "see_through_hole": 0.9748,
+          "rail_bevel_slope": 0.9456,
+          "frosted_recess": 0.9781
+        },
+        "boundary_f1_mean_fg4": null,
+        "per_class_boundary_f1": {
+          "metal_body": null,
+          "see_through_hole": null,
+          "rail_bevel_slope": null,
+          "frosted_recess": null
+        },
+        "pixel_acc": 0.9966
+      },
+      "val_hard": {
+        "mIoU_all5": 0.9729,
+        "mIoU_fg4": 0.9664,
+        "per_class_iou": {
+          "background": 0.9987,
+          "metal_body": 0.9738,
+          "see_through_hole": 0.9728,
+          "rail_bevel_slope": 0.9424,
+          "frosted_recess": 0.9767
+        },
+        "boundary_f1_mean_fg4": null,
+        "per_class_boundary_f1": {
+          "metal_body": null,
+          "see_through_hole": null,
+          "rail_bevel_slope": null,
+          "frosted_recess": null
+        },
+        "pixel_acc": 0.9966
+      },
+      "epoch_s": 88.1
+    },
+    {
+      "epoch": 20,
+      "train_loss": 0.0341,
+      "val_loss": 0.0192,
+      "val_all": {
+        "mIoU_all5": 0.977,
+        "mIoU_fg4": 0.9716,
+        "per_class_iou": {
+          "background": 0.9987,
+          "metal_body": 0.9768,
+          "see_through_hole": 0.9763,
+          "rail_bevel_slope": 0.9534,
+          "frosted_recess": 0.9801
+        },
+        "boundary_f1_mean_fg4": null,
+        "per_class_boundary_f1": {
+          "metal_body": null,
+          "see_through_hole": null,
+          "rail_bevel_slope": null,
+          "frosted_recess": null
+        },
+        "pixel_acc": 0.9969
+      },
+      "val_hard": {
+        "mIoU_all5": 0.9759,
+        "mIoU_fg4": 0.9702,
+        "per_class_iou": {
+          "background": 0.9986,
+          "metal_body": 0.9762,
+          "see_through_hole": 0.9743,
+          "rail_bevel_slope": 0.9516,
+          "frosted_recess": 0.9787
+        },
+        "boundary_f1_mean_fg4": null,
+        "per_class_boundary_f1": {
+          "metal_body": null,
+          "see_through_hole": null,
+          "rail_bevel_slope": null,
+          "frosted_recess": null
+        },
+        "pixel_acc": 0.9969
+      },
+      "epoch_s": 86.2
+    },
+    {
+      "epoch": 21,
+      "train_loss": 0.0335,
+      "val_loss": 0.0192,
+      "val_all": {
+        "mIoU_all5": 0.9761,
+        "mIoU_fg4": 0.9705,
+        "per_class_iou": {
+          "background": 0.9986,
+          "metal_body": 0.9758,
+          "see_through_hole": 0.9736,
+          "rail_bevel_slope": 0.9515,
+          "frosted_recess": 0.981
+        },
+        "boundary_f1_mean_fg4": null,
+        "per_class_boundary_f1": {
+          "metal_body": null,
+          "see_through_hole": null,
+          "rail_bevel_slope": null,
+          "frosted_recess": null
+        },
+        "pixel_acc": 0.9968
+      },
+      "val_hard": {
+        "mIoU_all5": 0.9749,
+        "mIoU_fg4": 0.969,
+        "per_class_iou": {
+          "background": 0.9986,
+          "metal_body": 0.9752,
+          "see_through_hole": 0.9712,
+          "rail_bevel_slope": 0.9497,
+          "frosted_recess": 0.9798
+        },
+        "boundary_f1_mean_fg4": null,
+        "per_class_boundary_f1": {
+          "metal_body": null,
+          "see_through_hole": null,
+          "rail_bevel_slope": null,
+          "frosted_recess": null
+        },
+        "pixel_acc": 0.9968
+      },
+      "epoch_s": 86.0
+    },
+    {
+      "epoch": 22,
+      "train_loss": 0.0331,
+      "val_loss": 0.0196,
+      "val_all": {
+        "mIoU_all5": 0.9756,
+        "mIoU_fg4": 0.9698,
+        "per_class_iou": {
+          "background": 0.9986,
+          "metal_body": 0.9754,
+          "see_through_hole": 0.9756,
+          "rail_bevel_slope": 0.9496,
+          "frosted_recess": 0.9785
+        },
+        "boundary_f1_mean_fg4": null,
+        "per_class_boundary_f1": {
+          "metal_body": null,
+          "see_through_hole": null,
+          "rail_bevel_slope": null,
+          "frosted_recess": null
+        },
+        "pixel_acc": 0.9967
+      },
+      "val_hard": {
+        "mIoU_all5": 0.9746,
+        "mIoU_fg4": 0.9686,
+        "per_class_iou": {
+          "background": 0.9986,
+          "metal_body": 0.9752,
+          "see_through_hole": 0.974,
+          "rail_bevel_slope": 0.9479,
+          "frosted_recess": 0.9773
+        },
+        "boundary_f1_mean_fg4": null,
+        "per_class_boundary_f1": {
+          "metal_body": null,
+          "see_through_hole": null,
+          "rail_bevel_slope": null,
+          "frosted_recess": null
+        },
+        "pixel_acc": 0.9968
+      },
+      "epoch_s": 88.0
+    },
+    {
+      "epoch": 23,
+      "train_loss": 0.0317,
+      "val_loss": 0.0184,
+      "val_all": {
+        "mIoU_all5": 0.9782,
+        "mIoU_fg4": 0.9731,
+        "per_class_iou": {
+          "background": 0.9986,
+          "metal_body": 0.9768,
+          "see_through_hole": 0.9795,
+          "rail_bevel_slope": 0.9551,
+          "frosted_recess": 0.9813
+        },
+        "boundary_f1_mean_fg4": null,
+        "per_class_boundary_f1": {
+          "metal_body": null,
+          "see_through_hole": null,
+          "rail_bevel_slope": null,
+          "frosted_recess": null
+        },
+        "pixel_acc": 0.9969
+      },
+      "val_hard": {
+        "mIoU_all5": 0.9771,
+        "mIoU_fg4": 0.9717,
+        "per_class_iou": {
+          "background": 0.9985,
+          "metal_body": 0.976,
+          "see_through_hole": 0.9777,
+          "rail_bevel_slope": 0.9529,
+          "frosted_recess": 0.9801
+        },
+        "boundary_f1_mean_fg4": null,
+        "per_class_boundary_f1": {
+          "metal_body": null,
+          "see_through_hole": null,
+          "rail_bevel_slope": null,
+          "frosted_recess": null
+        },
+        "pixel_acc": 0.9969
+      },
+      "epoch_s": 86.6
+    },
+    {
+      "epoch": 24,
+      "train_loss": 0.0312,
+      "val_loss": 0.0178,
+      "val_all": {
+        "mIoU_all5": 0.9792,
+        "mIoU_fg4": 0.9744,
+        "per_class_iou": {
+          "background": 0.9988,
+          "metal_body": 0.9783,
+          "see_through_hole": 0.9788,
+          "rail_bevel_slope": 0.9578,
+          "frosted_recess": 0.9826
+        },
+        "boundary_f1_mean_fg4": null,
+        "per_class_boundary_f1": {
+          "metal_body": null,
+          "see_through_hole": null,
+          "rail_bevel_slope": null,
+          "frosted_recess": null
+        },
+        "pixel_acc": 0.9971
+      },
+      "val_hard": {
+        "mIoU_all5": 0.978,
+        "mIoU_fg4": 0.9728,
+        "per_class_iou": {
+          "background": 0.9987,
+          "metal_body": 0.9776,
+          "see_through_hole": 0.9768,
+          "rail_bevel_slope": 0.9552,
+          "frosted_recess": 0.9815
+        },
+        "boundary_f1_mean_fg4": null,
+        "per_class_boundary_f1": {
+          "metal_body": null,
+          "see_through_hole": null,
+          "rail_bevel_slope": null,
+          "frosted_recess": null
+        },
+        "pixel_acc": 0.9971
+      },
+      "epoch_s": 88.3
+    },
+    {
+      "epoch": 25,
+      "train_loss": 0.032,
+      "val_loss": 0.0182,
+      "val_all": {
+        "mIoU_all5": 0.9776,
+        "mIoU_fg4": 0.9723,
+        "per_class_iou": {
+          "background": 0.9988,
+          "metal_body": 0.9772,
+          "see_through_hole": 0.9779,
+          "rail_bevel_slope": 0.9527,
+          "frosted_recess": 0.9814
+        },
+        "boundary_f1_mean_fg4": null,
+        "per_class_boundary_f1": {
+          "metal_body": null,
+          "see_through_hole": null,
+          "rail_bevel_slope": null,
+          "frosted_recess": null
+        },
+        "pixel_acc": 0.997
+      },
+      "val_hard": {
+        "mIoU_all5": 0.9766,
+        "mIoU_fg4": 0.971,
+        "per_class_iou": {
+          "background": 0.9987,
+          "metal_body": 0.9766,
+          "see_through_hole": 0.9763,
+          "rail_bevel_slope": 0.9508,
+          "frosted_recess": 0.9804
+        },
+        "boundary_f1_mean_fg4": null,
+        "per_class_boundary_f1": {
+          "metal_body": null,
+          "see_through_hole": null,
+          "rail_bevel_slope": null,
+          "frosted_recess": null
+        },
+        "pixel_acc": 0.997
+      },
+      "epoch_s": 87.6
+    },
+    {
+      "epoch": 26,
+      "train_loss": 0.0304,
+      "val_loss": 0.0181,
+      "val_all": {
+        "mIoU_all5": 0.9776,
+        "mIoU_fg4": 0.9723,
+        "per_class_iou": {
+          "background": 0.9987,
+          "metal_body": 0.977,
+          "see_through_hole": 0.9752,
+          "rail_bevel_slope": 0.9555,
+          "frosted_recess": 0.9817
+        },
+        "boundary_f1_mean_fg4": null,
+        "per_class_boundary_f1": {
+          "metal_body": null,
+          "see_through_hole": null,
+          "rail_bevel_slope": null,
+          "frosted_recess": null
+        },
+        "pixel_acc": 0.997
+      },
+      "val_hard": {
+        "mIoU_all5": 0.9766,
+        "mIoU_fg4": 0.9711,
+        "per_class_iou": {
+          "background": 0.9986,
+          "metal_body": 0.9766,
+          "see_through_hole": 0.9729,
+          "rail_bevel_slope": 0.9542,
+          "frosted_recess": 0.9808
+        },
+        "boundary_f1_mean_fg4": null,
+        "per_class_boundary_f1": {
+          "metal_body": null,
+          "see_through_hole": null,
+          "rail_bevel_slope": null,
+          "frosted_recess": null
+        },
+        "pixel_acc": 0.997
+      },
+      "epoch_s": 92.0
+    },
+    {
+      "epoch": 27,
+      "train_loss": 0.0307,
+      "val_loss": 0.0173,
+      "val_all": {
+        "mIoU_all5": 0.9786,
+        "mIoU_fg4": 0.9736,
+        "per_class_iou": {
+          "background": 0.9988,
+          "metal_body": 0.9783,
+          "see_through_hole": 0.977,
+          "rail_bevel_slope": 0.9565,
+          "frosted_recess": 0.9827
+        },
+        "boundary_f1_mean_fg4": null,
+        "per_class_boundary_f1": {
+          "metal_body": null,
+          "see_through_hole": null,
+          "rail_bevel_slope": null,
+          "frosted_recess": null
+        },
+        "pixel_acc": 0.9971
+      },
+      "val_hard": {
+        "mIoU_all5": 0.9776,
+        "mIoU_fg4": 0.9723,
+        "per_class_iou": {
+          "background": 0.9988,
+          "metal_body": 0.9778,
+          "see_through_hole": 0.9752,
+          "rail_bevel_slope": 0.9545,
+          "frosted_recess": 0.9817
+        },
+        "boundary_f1_mean_fg4": null,
+        "per_class_boundary_f1": {
+          "metal_body": null,
+          "see_through_hole": null,
+          "rail_bevel_slope": null,
+          "frosted_recess": null
+        },
+        "pixel_acc": 0.9972
+      },
+      "epoch_s": 89.2
+    },
+    {
+      "epoch": 28,
+      "train_loss": 0.0302,
+      "val_loss": 0.0174,
+      "val_all": {
+        "mIoU_all5": 0.9782,
+        "mIoU_fg4": 0.9731,
+        "per_class_iou": {
+          "background": 0.9989,
+          "metal_body": 0.9784,
+          "see_through_hole": 0.9769,
+          "rail_bevel_slope": 0.9555,
+          "frosted_recess": 0.9814
+        },
+        "boundary_f1_mean_fg4": null,
+        "per_class_boundary_f1": {
+          "metal_body": null,
+          "see_through_hole": null,
+          "rail_bevel_slope": null,
+          "frosted_recess": null
+        },
+        "pixel_acc": 0.9971
+      },
+      "val_hard": {
+        "mIoU_all5": 0.9773,
+        "mIoU_fg4": 0.9719,
+        "per_class_iou": {
+          "background": 0.9989,
+          "metal_body": 0.978,
+          "see_through_hole": 0.975,
+          "rail_bevel_slope": 0.9539,
+          "frosted_recess": 0.9806
+        },
+        "boundary_f1_mean_fg4": null,
+        "per_class_boundary_f1": {
+          "metal_body": null,
+          "see_through_hole": null,
+          "rail_bevel_slope": null,
+          "frosted_recess": null
+        },
+        "pixel_acc": 0.9972
+      },
+      "epoch_s": 89.9
+    }
+  ]
+}

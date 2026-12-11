@@ -1,0 +1,48 @@
+recipe: pulltab_optical
+recipe_version: v2
+base: v1 recipe + dirty studio
+layer_1_geometry:
+  code:
+  - src/v2_assets.py
+  - src/render_scene.py
+layer_2_render:
+  engine: Mitsuba 3.9.1 cuda_ad_rgb (OptiX, GPU 0), volpath
+  resolution:
+  - 1024
+  - 1024
+  spp: 128
+  code:
+  - src/render_v2.py
+  - src/textures_v2.py
+  studio:
+  - transparent tape
+  - fixtures / rings / sliders
+  - steel bench
+  - wood
+  - calibration board
+  - harsh LED glare
+generator: scripts/generate_dataset_v2.py (+ scripts/gen_v2_supervisor.py)
+seeds:
+  train: 2_100_000 + 29 i
+  val: 2_900_000 + 41 i
+  preview: 3_500_000 + 53 i
+dataset:
+  path: datasets/v2
+  train: 2150
+  val: 250
+layer_3_train:
+  script: scripts/train_v2.py
+  warm_start: checkpoints/best_model.pt
+  loss: 0.55 x boundary-weighted Focal CE (gamma 1.5, w=[0.55,1.35,4.5,3.2,2.8]) + 0.45 x weighted Soft Dice
+  lr:
+    backbone: 1.5e-05
+    head: 0.0002
+    schedule: 1-epoch linear warm-up + cosine to 4%
+  hard_negative_crop_focus_p: 0.22
+  epochs: 22
+  best_epoch: 17
+  onnx: scripts/export_v2_onnx.py
+layer_4_gates:
+  gate1: outputs/v2/v2_20_samples_preview.jpg
+  gate2: outputs/v2/v2_val_metrics.json
+  gate3: scripts/run_v2_blind_compare.py -> outputs/v2/v2_blind_compare_stats.json

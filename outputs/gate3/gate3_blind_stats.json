@@ -1,0 +1,77 @@
+{
+  "checkpoint": "E:\\PhotoCAD-SynthLab\\checkpoints\\best_model.pt",
+  "checkpoint_epoch": 24,
+  "u50": [
+    {
+      "label": "U50 正拍 (Front)",
+      "filename": "金属_正面_底板V2.jpg",
+      "orig_shape": "2336x3504",
+      "infer_ms": 1293.8843999290839,
+      "class_pct": {
+        "0": 85.943,
+        "1": 8.944,
+        "2": 2.222,
+        "3": 1.291,
+        "4": 1.599
+      }
+    },
+    {
+      "label": "U50 斜拍 (Oblique)",
+      "filename": "金属_斜视_底板V2_手机对焦准.jpg",
+      "orig_shape": "4096x3072",
+      "infer_ms": 321.9182000029832,
+      "class_pct": {
+        "0": 88.39,
+        "1": 7.029,
+        "2": 1.361,
+        "3": 2.161,
+        "4": 1.06
+      }
+    }
+  ],
+  "v24": [
+    {
+      "label": "V24 跨件实拍 #1",
+      "filename": "p10.jpg",
+      "orig_shape": "1500x2000",
+      "infer_ms": 308.27379995025694,
+      "class_pct": {
+        "0": 73.691,
+        "1": 20.27,
+        "2": 1.499,
+        "3": 4.24,
+        "4": 0.3
+      }
+    },
+    {
+      "label": "V24 跨件实拍 #2",
+      "filename": "p12.jpg",
+      "orig_shape": "2000x1500",
+      "infer_ms": 301.62380007095635,
+      "class_pct": {
+        "0": 78.912,
+        "1": 15.331,
+        "2": 1.83,
+        "3": 3.116,
+        "4": 0.812
+      }
+    },
+    {
+      "label": "V24 跨件实拍 #3",
+      "filename": "p9.jpg",
+      "orig_shape": "2000x1500",
+      "infer_ms": 282.2511000558734,
+      "class_pct": {
+        "0": 78.805,
+        "1": 18.086,
+        "2": 0.0,
+        "3": 3.042,
+        "4": 0.067
+      }
+    }
+  ],
+  "outputs": {
+    "u50_blind_test": "E:\\PhotoCAD-SynthLab\\outputs\\gate3\\gate3_u50_blind_test.jpg",
+    "v24_blind_test": "E:\\PhotoCAD-SynthLab\\outputs\\gate3\\gate3_v24_blind_test.jpg"
+  }
+}

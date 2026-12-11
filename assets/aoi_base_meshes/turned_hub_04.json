@@ -1,0 +1,24 @@
+{
+  "name": "turned_hub_04",
+  "source": "procedural_step/turned_hub_04.stp",
+  "n_verts": 4582,
+  "n_tris": 5060,
+  "n_brep_faces": 13,
+  "bbox_mm": [
+    24.919,
+    24.919,
+    9.693
+  ],
+  "surface_area_mm2": 1768.95,
+  "units": "mm",
+  "frame": "XY-centred, resting on z=0",
+  "kind": "procedural",
+  "family": "turned_hub",
+  "params": {
+    "R": 12.459,
+    "H": 5.435,
+    "boss_r": 6.074
+  },
+  "ocp_log": [],
+  "mesh_s": 0.1
+}

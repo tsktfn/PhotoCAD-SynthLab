@@ -1,0 +1,174 @@
+[
+  {
+    "row": 0,
+    "val_index": 7,
+    "reason": "good part (rule: first / middle defect-free val image)",
+    "zoom": 4.0,
+    "instances": [],
+    "pred_defect_px": 0
+  },
+  {
+    "row": 1,
+    "val_index": 71,
+    "reason": "good part (rule: first / middle defect-free val image)",
+    "zoom": 4.0,
+    "instances": [],
+    "pred_defect_px": 24
+  },
+  {
+    "row": 2,
+    "val_index": 40,
+    "reason": "scratch (rule: instance area closest to class median 312 px)",
+    "zoom": 2.21,
+    "instances": [
+      {
+        "id": 1,
+        "cls": 2,
+        "px": 135,
+        "cov": 0.0
+      },
+      {
+        "id": 2,
+        "cls": 2,
+        "px": 312,
+        "cov": 0.0
+      },
+      {
+        "id": 3,
+        "cls": 2,
+        "px": 77,
+        "cov": 0.4935064935064935
+      },
+      {
+        "id": 4,
+        "cls": 2,
+        "px": 163,
+        "cov": 0.9938650306748467
+      }
+    ],
+    "pred_defect_px": 251
+  },
+  {
+    "row": 3,
+    "val_index": 51,
+    "reason": "dent_pit (rule: instance area closest to class median 230 px)",
+    "zoom": 4.0,
+    "instances": [
+      {
+        "id": 1,
+        "cls": 4,
+        "px": 285,
+        "cov": 0.712280701754386
+      },
+      {
+        "id": 2,
+        "cls": 3,
+        "px": 577,
+        "cov": 1.0
+      },
+      {
+        "id": 3,
+        "cls": 3,
+        "px": 92,
+        "cov": 0.6195652173913043
+      },
+      {
+        "id": 4,
+        "cls": 3,
+        "px": 238,
+        "cov": 1.0
+      }
+    ],
+    "pred_defect_px": 1335
+  },
+  {
+    "row": 4,
+    "val_index": 130,
+    "reason": "burr_chip (rule: instance area closest to class median 308 px)",
+    "zoom": 4.0,
+    "instances": [
+      {
+        "id": 1,
+        "cls": 2,
+        "px": 49,
+        "cov": 0.9795918367346939
+      },
+      {
+        "id": 2,
+        "cls": 4,
+        "px": 151,
+        "cov": 0.8211920529801324
+      },
+      {
+        "id": 3,
+        "cls": 4,
+        "px": 329,
+        "cov": 0.0
+      }
+    ],
+    "pred_defect_px": 597
+  },
+  {
+    "row": 5,
+    "val_index": 82,
+    "reason": "stain_blister (rule: instance area closest to class median 1984 px)",
+    "zoom": 4.0,
+    "instances": [
+      {
+        "id": 2,
+        "cls": 5,
+        "px": 2113,
+        "cov": 0.9966871746332229
+      }
+    ],
+    "pred_defect_px": 2072
+  },
+  {
+    "row": 6,
+    "val_index": 10,
+    "reason": "multi-defect (rule: most distinct classes = 4)",
+    "zoom": 1.81,
+    "instances": [
+      {
+        "id": 1,
+        "cls": 4,
+        "px": 45,
+        "cov": 1.0
+      },
+      {
+        "id": 2,
+        "cls": 2,
+        "px": 529,
+        "cov": 0.6956521739130435
+      },
+      {
+        "id": 3,
+        "cls": 5,
+        "px": 264,
+        "cov": 0.9962121212121212
+      },
+      {
+        "id": 4,
+        "cls": 3,
+        "px": 442,
+        "cov": 0.9751131221719457
+      }
+    ],
+    "pred_defect_px": 1209
+  },
+  {
+    "row": 7,
+    "val_index": 19,
+    "reason": "hardest (rule: lowest mean instance coverage in val) - failure mode",
+    "zoom": 1.98,
+    "instances": [
+      {
+        "id": 1,
+        "cls": 4,
+        "px": 1331,
+        "cov": 0.0
+      }
+    ],
+    "pred_defect_px": 1608
+  }
+]

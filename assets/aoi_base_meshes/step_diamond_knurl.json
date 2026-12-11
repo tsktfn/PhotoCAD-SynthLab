@@ -1,0 +1,17 @@
+{
+  "name": "step_diamond_knurl",
+  "source": "anti_slip_diamond_knurl.stp",
+  "n_verts": 4679,
+  "n_tris": 3172,
+  "n_brep_faces": 907,
+  "bbox_mm": [
+    31.0,
+    22.0,
+    3.0
+  ],
+  "surface_area_mm2": 1796.9,
+  "units": "mm",
+  "frame": "XY-centred, resting on z=0",
+  "kind": "step",
+  "mesh_s": 0.5
+}

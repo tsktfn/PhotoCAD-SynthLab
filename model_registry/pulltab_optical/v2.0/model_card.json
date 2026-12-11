@@ -1,0 +1,203 @@
+{
+  "schema_version": "1.0",
+  "model_id": "pulltab_optical",
+  "version": "v2.0",
+  "status": "accepted_with_caveats",
+  "task": "semantic segmentation (5 classes) of zipper pull-tab optical structure, dirty-scene robust",
+  "description": "v2: warm-started from v1, retrained on 2,150 dirty-studio renders (tape, fixtures, wood/bench, harsh glare); real-photo background false positives 1.71 M px -> 0.",
+  "classes": [
+    {
+      "id": 0,
+      "name": "background",
+      "desc": "everything that is not the part (baseplate, tape, fixtures, tabletop)"
+    },
+    {
+      "id": 1,
+      "name": "metal_body",
+      "desc": "visible metal surface of the pull tab"
+    },
+    {
+      "id": 2,
+      "name": "see_through_hole",
+      "desc": "through-hole region where the baseplate is visible (hole wall shadow excluded)"
+    },
+    {
+      "id": 3,
+      "name": "rail_bevel_slope",
+      "desc": "side rail / inner basin bevel slope"
+    },
+    {
+      "id": 4,
+      "name": "frosted_recess",
+      "desc": "frosted / EDM-textured recess (raised glossy lettering stays class 1)"
+    }
+  ],
+  "architecture": {
+    "name": "DINOv2DetailSegNet",
+    "code": "src/seg_model.py",
+    "backbone": "facebook/dinov2-base (ViT-B/14, Apache-2.0)",
+    "head": "4-level ViT pyramid (blocks 3/6/9/12) + CNN detail stem s2/s4/s8 + coarse-to-fine fusion, classifier at stride 2",
+    "params_millions": 90.54,
+    "build": "DINOv2DetailSegNet(num_classes=5, backbone_name='facebook/dinov2-base', pretrained=False, fpn_dim=192)"
+  },
+  "input": {
+    "name": "image",
+    "dtype": "float32",
+    "shape": [
+      "N",
+      3,
+      "H",
+      "W"
+    ],
+    "layout": "NCHW RGB",
+    "normalisation": "x/255, ImageNet mean [0.485,0.456,0.406] std [0.229,0.224,0.225]",
+    "constraint": "H, W multiples of 14 for the ONNX graph (traced at 1022, no internal pad); PyTorch pads internally"
+  },
+  "output": {
+    "name": "logits",
+    "dtype": "float32",
+    "shape": [
+      "N",
+      5,
+      "H",
+      "W"
+    ],
+    "num_classes": 5,
+    "postprocess": "argmax over dim 1"
+  },
+  "weights": [
+    {
+      "format": "pytorch",
+      "role": "primary",
+      "path": "checkpoints/best_model_v2.pt",
+      "bytes": 362265639,
+      "sha256": "ab843019377638e9ac8fffeba0fedc8b9578327c275cfbd459e816470d28b271"
+    },
+    {
+      "format": "onnx",
+      "role": "export",
+      "path": "checkpoints/best_model_v2.onnx",
+      "bytes": 362450156,
+      "sha256": "4e7923540c95599bba1ddb10ea65c7385c622e0fba566a4fa071bf4b7f19b6fc"
+    }
+  ],
+  "weights_note": "registered in place; frozen and loaded read-only by other services - never move or rewrite",
+  "inference": {
+    "resolution": [
+      1022,
+      1022
+    ],
+    "latency_ms": {
+      "bf16_1024_ms": 22.77,
+      "fp32_1024_ms": 39.86,
+      "measured_at": "1x3x1024x1024 on GPU 0 (RTX PRO 6000 Blackwell)"
+    },
+    "onnx_verification": {
+      "onnx_checker": "ok",
+      "opset": 17,
+      "exporter": "torchscript (dynamo=False)",
+      "epoch": 17,
+      "parity_input": "1x3x224x224 N(0,1)",
+      "parity_max_abs_logit_diff": 0.00226,
+      "parity_argmax_agreement": 1.0,
+      "parity_eval_s": 1.6
+    }
+  },
+  "metrics": {
+    "headline": "v2 val mIoU_all5 0.9755 / fg4 0.9696 / BF1 0.9777; real-photo BG FP 0 px",
+    "gate2_v2_val": {
+      "mIoU_all5": 0.9755,
+      "mIoU_fg4": 0.9696,
+      "per_class_iou": {
+        "background": 0.9988,
+        "metal_body": 0.9754,
+        "see_through_hole": 0.9694,
+        "rail_bevel_slope": 0.9541,
+        "frosted_recess": 0.9797
+      },
+      "boundary_f1_mean_fg4": 0.9777,
+      "per_class_boundary_f1": {
+        "metal_body": 0.977,
+        "see_through_hole": 0.975,
+        "rail_bevel_slope": 0.9769,
+        "frosted_recess": 0.9819
+      },
+      "pixel_acc": 0.9972,
+      "n_images": 250
+    },
+    "gate2_v1_val_retention": {
+      "mIoU_all5": 0.9804,
+      "mIoU_fg4": 0.9758,
+      "per_class_iou": {
+        "background": 0.9989,
+        "metal_body": 0.9799,
+        "see_through_hole": 0.9783,
+        "rail_bevel_slope": 0.9607,
+        "frosted_recess": 0.9843
+      },
+      "boundary_f1_mean_fg4": 0.9882,
+      "per_class_boundary_f1": {
+        "metal_body": 0.9865,
+        "see_through_hole": 0.987,
+        "rail_bevel_slope": 0.9874,
+        "frosted_recess": 0.9917
+      },
+      "pixel_acc": 0.9974,
+      "n_images": 200
+    },
+    "hard_negative_fp_rate": {
+      "tape_bg": 0.00139,
+      "fixture": 0.00197,
+      "natural_bg": 0.00078,
+      "all_bg": 0.0008
+    },
+    "small_slot_recall": {
+      "pixel_recall_class2": 0.9248,
+      "instance_recall@50%px": 0.9318,
+      "n_slots_visible": 44
+    },
+    "gate3_blind_compare": {
+      "protocol": "both models frozen; identical predict_zero_shot (global + 2x2 tiles, raw argmax); ROI polygons drawn after v2 freeze, used only for scoring",
+      "background_false_positive_px": {
+        "v1": 1713556,
+        "v2": 0
+      },
+      "report": "outputs/v2/V2_UPGRADE_REPORT.md",
+      "sheets": [
+        "outputs/v2/v1_vs_v2_u50_compare.jpg",
+        "outputs/v2/v1_vs_v2_v24_compare.jpg"
+      ]
+    }
+  },
+  "training_data": {
+    "dataset": "datasets/v2",
+    "train": 2150,
+    "val": 250,
+    "real_images_used": 0,
+    "training": {
+      "script": "scripts/train_v2.py",
+      "warm_start": "checkpoints/best_model.pt",
+      "best_epoch": 17,
+      "epochs": 22,
+      "duration_min": 24.75,
+      "gpu0_peak_vram_mib": 22218
+    }
+  },
+  "caveats": [
+    "V24 p9 side view coverage only 1.7 %",
+    "U50 oblique: 2 -> 4 hole components (2 pseudo holes)",
+    "fixes deferred to v2.1, must be accepted on unseen real photos"
+  ],
+  "recipe_snapshot": "recipe_snapshot.yaml",
+  "license": {
+    "weights": "internal (trained in SynthLab from synthetic data only)",
+    "components": [
+      "DINOv2 Apache-2.0",
+      "transformers Apache-2.0",
+      "PyTorch BSD-3",
+      "Mitsuba 3 BSD-3"
+    ],
+    "gpl_agpl": false
+  },
+  "created": "2026-12-11"
+}

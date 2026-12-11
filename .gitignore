@@ -1,0 +1,43 @@
+# --- environments / caches ---
+.venv/
+.hf_cache/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# --- data, weights and other large artefacts (reproducible from recipes + seeds) ---
+data/
+datasets/
+checkpoints/
+*.pt
+*.pth
+*.onnx
+*.ckpt
+*.safetensors
+*.npz
+*.npy
+*.exr
+*.hdr
+*.zip
+*.7z
+
+# --- bulky intermediate outputs (key sheets, reports and JSON metrics stay tracked) ---
+outputs/**/preview_samples/
+outputs/**/_smoke/
+outputs/**/_roi_work/
+outputs/**/_dev/
+outputs/gate1/samples/
+outputs/**/showcase_samples/
+
+# --- logs: keep the AOI v1 run logs as evidence, ignore the rest ---
+logs/*
+!logs/aoi_v1/
+
+# --- OS / editor ---
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/
+
+# --- bulky run logs inside outputs ---
+outputs/**/logs/

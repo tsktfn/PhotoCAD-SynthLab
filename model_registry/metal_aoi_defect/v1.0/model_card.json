@@ -1,0 +1,296 @@
+{
+  "schema_version": "1.0",
+  "model_id": "metal_aoi_defect",
+  "version": "v1.0",
+  "status": "candidate",
+  "task": "semantic segmentation (6 classes) of industrial metal-surface AOI defects",
+  "description": "Zero-annotation AOI model incubated on the 5-layer SynthLab platform: 4 real STEP parts + 20 procedural CNC / die-cast blocks, physically placed scratches / pits / dents / chips / burrs / stains / blisters, Mitsuba 3 path tracing in dirty studios, exact primary-ray truth. Trained only on synthetic images.",
+  "classes": [
+    {
+      "id": 0,
+      "name": "background",
+      "desc": "not the part: conveyor belt, steel bench, calibration board, wood (incl. their stains / scuffs = hard negatives)"
+    },
+    {
+      "id": 1,
+      "name": "good_metal",
+      "desc": "defect-free part surface (machined, plated, die-cast, blasted, brushed; holes / chamfers / knurls are NOT defects)"
+    },
+    {
+      "id": 2,
+      "name": "scratch",
+      "desc": "linear groove 0.04-0.26 mm wide, burnished / matte / plating-through, single or clustered strokes"
+    },
+    {
+      "id": 3,
+      "name": "dent_pit",
+      "desc": "pin-hole pits (dark craters) and smooth impact dents (real surface geometry)"
+    },
+    {
+      "id": 4,
+      "name": "burr_chip",
+      "desc": "edge defects: broken-out chips (exposed substrate) and raised burrs on outer / hole edges (real geometry)"
+    },
+    {
+      "id": 5,
+      "name": "stain_blister",
+      "desc": "oxide / rust / oil / heat-tint / water-ring stains and plating blisters (intact or burst)"
+    }
+  ],
+  "architecture": {
+    "name": "DINOv2AOINet",
+    "code": "trainers/aoi_model.py",
+    "base": "src/seg_model.DINOv2DetailSegNet (imported read-only)",
+    "backbone": "facebook/dinov2-base (ViT-B/14, Apache-2.0)",
+    "head": "detail FPN s2/s4/s8 + full-res stride-1 refinement, 6-class 1x1 classifier",
+    "params_millions": 90.6,
+    "build": "trainers.aoi_model.build_aoi_model(device, state_dict=ckpt['model_state_dict'])"
+  },
+  "input": {
+    "name": "image",
+    "dtype": "float32",
+    "shape": [
+      "N",
+      3,
+      1024,
+      1024
+    ],
+    "layout": "NCHW RGB",
+    "normalisation": "x/255, ImageNet mean [0.485,0.456,0.406] std [0.229,0.224,0.225]",
+    "constraint": "ONNX graph is static 1024x1024 (reflect pad to 1036 baked in); PyTorch accepts any H, W"
+  },
+  "output": {
+    "name": "logits",
+    "dtype": "float32",
+    "shape": [
+      "N",
+      6,
+      1024,
+      1024
+    ],
+    "num_classes": 6,
+    "postprocess": "argmax over dim 1; defect = class >= 2"
+  },
+  "weights": [
+    {
+      "format": "onnx",
+      "role": "primary",
+      "path": "model_registry/metal_aoi_defect/v1.0/model.onnx",
+      "bytes": 362729309,
+      "sha256": "2b0857387415e6c2eb4044db68afdd762a684d4a648631ad3d35093b9f8cd4fb"
+    },
+    {
+      "format": "pytorch",
+      "role": "training_checkpoint",
+      "path": "checkpoints/aoi_v1/metal_aoi_defect_v1.pt",
+      "bytes": 362533481,
+      "sha256": "2ca4044f3a097625e513ce608b903cdf441e6e4352d4a2786f2718de647a45a6"
+    }
+  ],
+  "inference": {
+    "resolution": [
+      1024,
+      1024
+    ],
+    "latency_ms": {
+      "bf16_1024_ms": 42.31,
+      "fp32_1024_ms": 56.93,
+      "end_to_end_bf16_1024_ms_median": 43.14,
+      "device": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition",
+      "measured_at": "1x3x1024x1024 on GPU 0"
+    },
+    "recommended_pixel_scale_mm": "0.006-0.07 mm/px (training range; scratches need >= ~1.5 px width)",
+    "onnx_verification": {
+      "path": "E:\\PhotoCAD-SynthLab\\checkpoints\\aoi_v1\\metal_aoi_defect_v1.onnx",
+      "bytes": 362729309,
+      "opset": 17,
+      "exporter": "torchscript (dynamo=False)",
+      "input": "image float32 [N,3,1024,1024] ImageNet-normalised RGB",
+      "output": "logits float32 [N,6,1024,1024]",
+      "export_s": 2.7,
+      "onnx_checker": "ok",
+      "production_graph_io": {
+        "inputs": [
+          [
+            "image",
+            [
+              "batch",
+              3,
+              1024,
+              1024
+            ]
+          ]
+        ],
+        "outputs": [
+          [
+            "logits",
+            [
+              "batch",
+              6,
+              "Slicelogits_dim_2",
+              "Slicelogits_dim_3"
+            ]
+          ]
+        ]
+      },
+      "parity_input": "1x3x220x220 N(0,1) (reflect-pad path 220->224)",
+      "parity_max_abs_logit_diff": 8e-06,
+      "parity_argmax_agreement": 1.0,
+      "parity_eval_s": 3.8
+    }
+  },
+  "metrics": {
+    "headline": "val mIoU_defect4 0.8161 | inst recall@20 0.8172 | good-part FPR@25px 0.06 | 42.31 ms bf16",
+    "gate1": "outputs/aoi_v1/aoi_20_samples_preview.jpg",
+    "gate2_val": {
+      "n_images": 150,
+      "per_class_iou": {
+        "background": 0.9928,
+        "good_metal": 0.9909,
+        "scratch": 0.7108,
+        "dent_pit": 0.8108,
+        "burr_chip": 0.7846,
+        "stain_blister": 0.958
+      },
+      "mIoU_all6": 0.8747,
+      "mIoU_defect4": 0.8161,
+      "per_class_pixel_recall": {
+        "background": 0.9937,
+        "good_metal": 0.9985,
+        "scratch": 0.8291,
+        "dent_pit": 0.9041,
+        "burr_chip": 0.8796,
+        "stain_blister": 0.9823
+      },
+      "per_class_pixel_precision": {
+        "background": 0.9991,
+        "good_metal": 0.9924,
+        "scratch": 0.8329,
+        "dent_pit": 0.8871,
+        "burr_chip": 0.8791,
+        "stain_blister": 0.9749
+      },
+      "good_metal_fp_rate": 0.000526,
+      "background_fp_rate": 3e-06,
+      "image_level": {
+        "good_images": 19,
+        "good_part_fpr@8px": 0.1579,
+        "good_part_fpr@25px": 0.0526,
+        "good_part_fpr@64px": 0.0,
+        "defect_images": 131,
+        "defect_image_recall": 0.9389,
+        "false_defect_components_per_image(>=8px)": 0.1067
+      }
+    },
+    "gate2_val_instance": {
+      "all": {
+        "n": 210,
+        "recall@20_tol1": 0.8286,
+        "recall@50": 0.7476,
+        "recall_any_defect@20": 0.8667
+      },
+      "per_class": {
+        "scratch": {
+          "n": 79,
+          "recall@20_tol1": 0.8481,
+          "recall@50": 0.7342,
+          "recall_any_defect@20": 0.8481
+        },
+        "dent_pit": {
+          "n": 51,
+          "recall@20_tol1": 0.8627,
+          "recall@50": 0.7647,
+          "recall_any_defect@20": 0.8824
+        },
+        "burr_chip": {
+          "n": 36,
+          "recall@20_tol1": 0.6944,
+          "recall@50": 0.6389,
+          "recall_any_defect@20": 0.7778
+        },
+        "stain_blister": {
+          "n": 44,
+          "recall@20_tol1": 0.8636,
+          "recall@50": 0.8409,
+          "recall_any_defect@20": 0.9545
+        }
+      },
+      "per_size": {
+        "tiny<64px": {
+          "n": 38,
+          "recall@20_tol1": 0.5,
+          "recall@50": 0.3421,
+          "recall_any_defect@20": 0.5789
+        },
+        "small64-400px": {
+          "n": 83,
+          "recall@20_tol1": 0.8434,
+          "recall@50": 0.7349,
+          "recall_any_defect@20": 0.8916
+        },
+        "large>400px": {
+          "n": 89,
+          "recall@20_tol1": 0.9551,
+          "recall@50": 0.9326,
+          "recall_any_defect@20": 0.9663
+        }
+      },
+      "mean_class_recall@20_tol1": 0.8172
+    },
+    "gate2_val_good_parts": {
+      "n_images": 100,
+      "image_level": {
+        "good_images": 100,
+        "good_part_fpr@8px": 0.08,
+        "good_part_fpr@25px": 0.06,
+        "good_part_fpr@64px": 0.04,
+        "defect_images": 0,
+        "defect_image_recall": 0.0,
+        "false_defect_components_per_image(>=8px)": 0.09
+      },
+      "good_metal_fp_rate": 8e-06,
+      "background_fp_rate": 3e-06
+    },
+    "gate3": "outputs/aoi_v1/aoi_gate3_real_blind.jpg (qualitative, real pull-tab photos, no GT)",
+    "report": "outputs/aoi_v1/AOI_V1_REPORT.md",
+    "full_json": "outputs/aoi_v1/aoi_val_metrics.json"
+  },
+  "training_data": {
+    "dataset": "datasets/aoi_v1",
+    "train": 1050,
+    "val": 150,
+    "val_good_eval_only": 100,
+    "real_images_used": 0,
+    "manual_annotations": 0,
+    "summary": "datasets/aoi_v1/dataset_summary.json",
+    "training": {
+      "script": "trainers/train_aoi.py",
+      "warm_start": "checkpoints/best_model_v2.pt (read-only)",
+      "epochs": 24,
+      "best_epoch": 23,
+      "duration_min": 17.27,
+      "gpu0_peak_vram_mib": 29671,
+      "loss": "IndustrialMetalSegLoss: 0.55 x boundary-weighted focal CE (gamma 2.0, boundary boost 2.5, w=[0.45, 1.0, 6.0, 5.0, 4.5, 3.2]) + 0.45 x soft Dice (w=[0.25, 0.8, 2.6, 2.3, 2.1, 1.7])",
+      "optimizer": "AdamW backbone 2e-5 / head 3e-4, wd 1e-2, 1-epoch warm-up + cosine to 4 %, bf16 autocast, clip 1.0",
+      "selection": "max 0.5 x mIoU_defect4 + 0.5 x mean per-class instance recall@20 (1-px tol) on val"
+    }
+  },
+  "caveats": [
+    "validated on synthetic data only: no real defect photos with ground truth exist yet (status candidate until a real AOI Gate 3)",
+    "pixel scale matters: thin scratches are trained at >= ~1.5 px width; whole-part views coarser than ~0.07 mm/px will miss them",
+    "ONNX graph is fixed at 1024x1024 input"
+  ],
+  "recipe_snapshot": "recipe_snapshot.yaml",
+  "license": {
+    "weights": "internal (trained in SynthLab from synthetic data only)",
+    "components": [
+      "DINOv2 Apache-2.0",
+      "transformers Apache-2.0",
+      "PyTorch BSD-3",
+      "Mitsuba 3 BSD-3",
+      "OCP / OpenCascade LGPL-2.1 (offline STEP meshing only, not linked into the model)"
+    ],
+    "gpl_agpl": false
+  },
+  "created": "2026-12-11"
+}

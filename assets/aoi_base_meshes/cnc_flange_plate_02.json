@@ -1,0 +1,24 @@
+{
+  "name": "cnc_flange_plate_02",
+  "source": "procedural_step/cnc_flange_plate_02.stp",
+  "n_verts": 4784,
+  "n_tris": 5300,
+  "n_brep_faces": 29,
+  "bbox_mm": [
+    41.4,
+    31.529,
+    4.494
+  ],
+  "surface_area_mm2": 3276.38,
+  "units": "mm",
+  "frame": "XY-centred, resting on z=0",
+  "kind": "procedural",
+  "family": "cnc_flange_plate",
+  "params": {
+    "L": 41.4,
+    "W": 31.529,
+    "T": 4.494
+  },
+  "ocp_log": [],
+  "mesh_s": 0.1
+}

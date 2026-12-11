@@ -1,0 +1,190 @@
+{
+  "schema_version": "1.0",
+  "model_id": "pulltab_optical",
+  "version": "v1.0",
+  "status": "accepted_with_caveats",
+  "task": "semantic segmentation (5 classes) of zipper pull-tab optical structure",
+  "description": "Gate 1-3 accepted v1: zero-annotation DINOv2 + detail FPN trained on 1,800 Mitsuba renders of the U50 pull tab.",
+  "classes": [
+    {
+      "id": 0,
+      "name": "background",
+      "desc": "everything that is not the part (baseplate, tape, fixtures, tabletop)"
+    },
+    {
+      "id": 1,
+      "name": "metal_body",
+      "desc": "visible metal surface of the pull tab"
+    },
+    {
+      "id": 2,
+      "name": "see_through_hole",
+      "desc": "through-hole region where the baseplate is visible (hole wall shadow excluded)"
+    },
+    {
+      "id": 3,
+      "name": "rail_bevel_slope",
+      "desc": "side rail / inner basin bevel slope"
+    },
+    {
+      "id": 4,
+      "name": "frosted_recess",
+      "desc": "frosted / EDM-textured recess (raised glossy lettering stays class 1)"
+    }
+  ],
+  "architecture": {
+    "name": "DINOv2DetailSegNet",
+    "code": "src/seg_model.py",
+    "backbone": "facebook/dinov2-base (ViT-B/14, Apache-2.0)",
+    "head": "4-level ViT pyramid (blocks 3/6/9/12) + CNN detail stem s2/s4/s8 + coarse-to-fine fusion, classifier at stride 2",
+    "params_millions": 90.54,
+    "build": "DINOv2DetailSegNet(num_classes=5, backbone_name='facebook/dinov2-base', pretrained=False, fpn_dim=192)"
+  },
+  "input": {
+    "name": "image",
+    "dtype": "float32",
+    "shape": [
+      "N",
+      3,
+      "H",
+      "W"
+    ],
+    "layout": "NCHW RGB",
+    "normalisation": "x/255, ImageNet mean [0.485,0.456,0.406] std [0.229,0.224,0.225]",
+    "constraint": "H, W multiples of 14 for the ONNX graph (traced at 1022, no internal pad); PyTorch pads internally"
+  },
+  "output": {
+    "name": "logits",
+    "dtype": "float32",
+    "shape": [
+      "N",
+      5,
+      "H",
+      "W"
+    ],
+    "num_classes": 5,
+    "postprocess": "argmax over dim 1"
+  },
+  "weights": [
+    {
+      "format": "pytorch",
+      "role": "primary",
+      "path": "checkpoints/best_model.pt",
+      "bytes": 362264738,
+      "sha256": "3a5c47228b1959f5fd8d8025d0ec1f008f90888bea051a17663fef25d6110777"
+    },
+    {
+      "format": "onnx",
+      "role": "export",
+      "path": "checkpoints/best_model.onnx",
+      "bytes": 362450156,
+      "sha256": "7bb2ee0c48cb38066b0a69c059c60681faf54ac09fc95c968bab61c0b778c60d"
+    }
+  ],
+  "weights_note": "registered in place; frozen and loaded read-only by other services - never move or rewrite",
+  "inference": {
+    "resolution": [
+      1022,
+      1022
+    ],
+    "latency_ms": {
+      "bf16_1024_ms": 22.73,
+      "fp32_1024_ms": 39.88,
+      "measured_at": "1x3x1024x1024 on GPU 0 (RTX PRO 6000 Blackwell)"
+    },
+    "real_photo_zero_shot": "global + 2x2 tiles, raw argmax (scripts/run_gate3_blind_test.py)"
+  },
+  "metrics": {
+    "headline": "val mIoU_all5 0.9792 / fg4 0.9744 / BF1 0.9852; Gate3 conditional GO",
+    "gate2_val": {
+      "n": 200,
+      "mIoU_all5": 0.9792,
+      "mIoU_fg4": 0.9744,
+      "per_class_iou": {
+        "background": 0.9988,
+        "metal_body": 0.9783,
+        "see_through_hole": 0.9788,
+        "rail_bevel_slope": 0.9578,
+        "frosted_recess": 0.9826
+      },
+      "boundary_f1_mean_fg4": 0.9852,
+      "per_class_boundary_f1": {
+        "metal_body": 0.983,
+        "see_through_hole": 0.9853,
+        "rail_bevel_slope": 0.9845,
+        "frosted_recess": 0.9881
+      },
+      "pixel_acc": 0.9971
+    },
+    "gate2_hard_subset": {
+      "n": 121,
+      "rule": "metal_clipped_pct >= 5.0 OR cam_tilt_deg >= 25.0",
+      "mIoU_all5": 0.978,
+      "mIoU_fg4": 0.9728,
+      "per_class_iou": {
+        "background": 0.9987,
+        "metal_body": 0.9776,
+        "see_through_hole": 0.9768,
+        "rail_bevel_slope": 0.9552,
+        "frosted_recess": 0.9815
+      },
+      "boundary_f1_mean_fg4": 0.9831,
+      "per_class_boundary_f1": {
+        "metal_body": 0.9804,
+        "see_through_hole": 0.9803,
+        "rail_bevel_slope": 0.9844,
+        "frosted_recess": 0.9872
+      },
+      "pixel_acc": 0.9971
+    },
+    "gate3_blind": {
+      "verdict": "conditional GO",
+      "hole_vs_wall_shadow": "PASS",
+      "frosted_recess": "PASS",
+      "rail_bevel_slope": "PARTIAL",
+      "real_images": [
+        "金属_正面_底板V2.jpg",
+        "金属_斜视_底板V2_手机对焦准.jpg",
+        "p10.jpg",
+        "p12.jpg",
+        "p9.jpg"
+      ],
+      "background_false_positive_px_on_5_real_photos": 1713556,
+      "report": "outputs/gate3/GATE2_GATE3_REPORT.md",
+      "sheets": [
+        "outputs/gate3/gate3_u50_blind_test.jpg",
+        "outputs/gate3/gate3_v24_blind_test.jpg"
+      ]
+    }
+  },
+  "training_data": {
+    "dataset": "data/synth_2000",
+    "train": 1800,
+    "val": 200,
+    "real_images_used": 0,
+    "training": {
+      "script": "scripts/train_gate2.py",
+      "best_epoch": 24,
+      "epochs": 28,
+      "duration_min": 41.6,
+      "gpu0_peak_vram_mib": 29772
+    }
+  },
+  "caveats": [
+    "background false positives on tape / fixtures in real photos (fixed in v2.0)",
+    "rail_bevel_slope partial on V24"
+  ],
+  "recipe_snapshot": "recipe_snapshot.yaml",
+  "license": {
+    "weights": "internal (trained in SynthLab from synthetic data only)",
+    "components": [
+      "DINOv2 Apache-2.0",
+      "transformers Apache-2.0",
+      "PyTorch BSD-3",
+      "Mitsuba 3 BSD-3"
+    ],
+    "gpl_agpl": false
+  },
+  "created": "2026-12-11",
+  "superseded_by": "v2.0"
+}

@@ -1,0 +1,99 @@
+[gpu0_locked] resource=gpu0_train label=synthlab_aoi_v1 wait=7200s CUDA_VISIBLE_DEVICES=0 :: trainers/train_aoi.py --epochs 24
+GPU 0: NVIDIA RTX PRO 6000 Blackwell Workstation Edition
+train=1050 val=150 crop=672 batch=10 epochs=24
+warm start: copied 271 tensors from best_model_v2.pt (epoch 17); fresh: ['classifier.bias', 'classifier.weight', 'full_stem.0.block.0.weight', 'full_stem.0.block.1.bias', 'full_stem.0.block.1.weight', 'full_stem.1.block.0.weight', 'full_stem.1.block.1.bias', 'full_stem.1.block.1.weight', 'fuse_s1.0.block.0.weight', 'fuse_s1.0.block.1.bias', 'fuse_s1.0.block.1.weight', 'fuse_s1.1.block.0.weight', 'fuse_s1.1.block.1.bias', 'fuse_s1.1.block.1.weight']
+Ep 01/24 (130s) loss 0.5540/0.4450 | IoU sc=0.002 pit=0.000 chip=0.000 stain=0.430 good=0.977 mIoUd4=0.108 | inst@20 scrat=0.00 dent_=0.00 burr_=0.00 stain=0.82 | goodFPR@25=0.26 falseC/img=0.41 | score=0.1563 *BEST* | VRAM 7123 MiB
+Ep 02/24 (40s) loss 0.4500/0.4200 | IoU sc=0.343 pit=0.000 chip=0.000 stain=0.611 good=0.982 mIoUd4=0.239 | inst@20 scrat=0.58 dent_=0.00 burr_=0.00 stain=0.89 | goodFPR@25=0.47 falseC/img=2.68 | score=0.3029 *BEST* | VRAM 29671 MiB
+Ep 03/24 (40s) loss 0.4254/0.4145 | IoU sc=0.427 pit=0.192 chip=0.017 stain=0.547 good=0.977 mIoUd4=0.296 | inst@20 scrat=0.72 dent_=0.59 burr_=0.06 stain=0.61 | goodFPR@25=0.37 falseC/img=1.90 | score=0.3952 *BEST* | VRAM 29671 MiB
+Ep 04/24 (40s) loss 0.3991/0.4047 | IoU sc=0.301 pit=0.051 chip=0.303 stain=0.745 good=0.970 mIoUd4=0.350 | inst@20 scrat=0.77 dent_=0.45 burr_=0.67 stain=0.48 | goodFPR@25=0.42 falseC/img=2.65 | score=0.4708 *BEST* | VRAM 29671 MiB
+Ep 05/24 (40s) loss 0.3619/0.3816 | IoU sc=0.463 pit=0.351 chip=0.600 stain=0.795 good=0.976 mIoUd4=0.552 | inst@20 scrat=0.70 dent_=0.49 burr_=0.56 stain=0.75 | goodFPR@25=0.37 falseC/img=0.58 | score=0.5876 *BEST* | VRAM 29671 MiB
+Ep 06/24 (39s) loss 0.3139/0.3820 | IoU sc=0.477 pit=0.337 chip=0.590 stain=0.663 good=0.979 mIoUd4=0.517 | inst@20 scrat=0.75 dent_=0.63 burr_=0.56 stain=0.55 | goodFPR@25=0.21 falseC/img=0.63 | score=0.5678 | VRAM 29671 MiB
+Ep 07/24 (40s) loss 0.2746/0.3500 | IoU sc=0.514 pit=0.634 chip=0.543 stain=0.904 good=0.984 mIoUd4=0.649 | inst@20 scrat=0.63 dent_=0.75 burr_=0.58 stain=0.66 | goodFPR@25=0.05 falseC/img=0.39 | score=0.6520 *BEST* | VRAM 29671 MiB
+Ep 08/24 (39s) loss 0.2370/0.3467 | IoU sc=0.592 pit=0.171 chip=0.695 stain=0.774 good=0.967 mIoUd4=0.558 | inst@20 scrat=0.67 dent_=0.78 burr_=0.61 stain=0.77 | goodFPR@25=0.05 falseC/img=0.65 | score=0.6338 | VRAM 29671 MiB
+Ep 09/24 (39s) loss 0.2077/0.3388 | IoU sc=0.603 pit=0.511 chip=0.688 stain=0.901 good=0.977 mIoUd4=0.676 | inst@20 scrat=0.59 dent_=0.71 burr_=0.47 stain=0.68 | goodFPR@25=0.05 falseC/img=0.09 | score=0.6447 | VRAM 29671 MiB
+Ep 10/24 (39s) loss 0.1986/0.3271 | IoU sc=0.577 pit=0.572 chip=0.709 stain=0.920 good=0.980 mIoUd4=0.694 | inst@20 scrat=0.72 dent_=0.82 burr_=0.50 stain=0.68 | goodFPR@25=0.16 falseC/img=0.29 | score=0.6880 *BEST* | VRAM 29671 MiB
+Ep 11/24 (39s) loss 0.1871/0.3153 | IoU sc=0.627 pit=0.507 chip=0.717 stain=0.927 good=0.985 mIoUd4=0.695 | inst@20 scrat=0.71 dent_=0.78 burr_=0.56 stain=0.77 | goodFPR@25=0.11 falseC/img=0.17 | score=0.7001 *BEST* | VRAM 29671 MiB
+Ep 12/24 (39s) loss 0.1739/0.3120 | IoU sc=0.661 pit=0.570 chip=0.690 stain=0.883 good=0.987 mIoUd4=0.701 | inst@20 scrat=0.70 dent_=0.75 burr_=0.58 stain=0.75 | goodFPR@25=0.05 falseC/img=0.17 | score=0.6973 | VRAM 29671 MiB
+Ep 13/24 (39s) loss 0.1606/0.3071 | IoU sc=0.615 pit=0.483 chip=0.733 stain=0.929 good=0.985 mIoUd4=0.690 | inst@20 scrat=0.72 dent_=0.84 burr_=0.69 stain=0.64 | goodFPR@25=0.11 falseC/img=0.42 | score=0.7068 *BEST* | VRAM 29671 MiB
+Ep 14/24 (40s) loss 0.1583/0.3051 | IoU sc=0.663 pit=0.628 chip=0.737 stain=0.928 good=0.982 mIoUd4=0.739 | inst@20 scrat=0.76 dent_=0.82 burr_=0.42 stain=0.70 | goodFPR@25=0.00 falseC/img=0.19 | score=0.7075 *BEST* | VRAM 29671 MiB
+Ep 15/24 (40s) loss 0.1427/0.2990 | IoU sc=0.676 pit=0.600 chip=0.775 stain=0.938 good=0.987 mIoUd4=0.747 | inst@20 scrat=0.75 dent_=0.80 burr_=0.58 stain=0.80 | goodFPR@25=0.05 falseC/img=0.15 | score=0.7398 *BEST* | VRAM 29671 MiB
+Ep 16/24 (40s) loss 0.1447/0.2861 | IoU sc=0.620 pit=0.758 chip=0.750 stain=0.931 good=0.987 mIoUd4=0.765 | inst@20 scrat=0.84 dent_=0.86 burr_=0.64 stain=0.80 | goodFPR@25=0.16 falseC/img=0.45 | score=0.7740 *BEST* | VRAM 29671 MiB
+Ep 17/24 (39s) loss 0.1448/0.2882 | IoU sc=0.666 pit=0.753 chip=0.761 stain=0.944 good=0.987 mIoUd4=0.781 | inst@20 scrat=0.80 dent_=0.84 burr_=0.64 stain=0.77 | goodFPR@25=0.00 falseC/img=0.23 | score=0.7721 | VRAM 29671 MiB
+Ep 18/24 (39s) loss 0.1241/0.2784 | IoU sc=0.685 pit=0.773 chip=0.772 stain=0.956 good=0.990 mIoUd4=0.796 | inst@20 scrat=0.81 dent_=0.78 burr_=0.69 stain=0.93 | goodFPR@25=0.00 falseC/img=0.12 | score=0.8008 *BEST* | VRAM 29671 MiB
+Ep 19/24 (38s) loss 0.1281/0.2737 | IoU sc=0.700 pit=0.776 chip=0.781 stain=0.957 good=0.991 mIoUd4=0.803 | inst@20 scrat=0.84 dent_=0.84 burr_=0.72 stain=0.84 | goodFPR@25=0.05 falseC/img=0.14 | score=0.8069 *BEST* | VRAM 29671 MiB
+Ep 20/24 (39s) loss 0.1274/0.2738 | IoU sc=0.696 pit=0.799 chip=0.763 stain=0.958 good=0.991 mIoUd4=0.804 | inst@20 scrat=0.80 dent_=0.84 burr_=0.69 stain=0.84 | goodFPR@25=0.00 falseC/img=0.11 | score=0.7990 | VRAM 29671 MiB
+Ep 21/24 (39s) loss 0.1183/0.2706 | IoU sc=0.695 pit=0.788 chip=0.771 stain=0.957 good=0.991 mIoUd4=0.803 | inst@20 scrat=0.84 dent_=0.84 burr_=0.69 stain=0.84 | goodFPR@25=0.05 falseC/img=0.16 | score=0.8032 | VRAM 29671 MiB
+Ep 22/24 (39s) loss 0.1163/0.2685 | IoU sc=0.707 pit=0.810 chip=0.791 stain=0.957 good=0.991 mIoUd4=0.816 | inst@20 scrat=0.82 dent_=0.86 burr_=0.67 stain=0.84 | goodFPR@25=0.05 falseC/img=0.09 | score=0.8073 *BEST* | VRAM 29671 MiB
+Ep 23/24 (39s) loss 0.1156/0.2667 | IoU sc=0.711 pit=0.811 chip=0.785 stain=0.958 good=0.991 mIoUd4=0.816 | inst@20 scrat=0.85 dent_=0.86 burr_=0.69 stain=0.86 | goodFPR@25=0.05 falseC/img=0.11 | score=0.8167 *BEST* | VRAM 29671 MiB
+Ep 24/24 (40s) loss 0.1153/0.2672 | IoU sc=0.709 pit=0.809 chip=0.786 stain=0.960 good=0.991 mIoUd4=0.816 | inst@20 scrat=0.84 dent_=0.86 burr_=0.67 stain=0.86 | goodFPR@25=0.00 falseC/img=0.07 | score=0.8115 | VRAM 29671 MiB
+
+Reloading best epoch 23 (score 0.8167) for final eval + latency + ONNX
+val_good (100 defect-free parts): {'good_images': 100, 'good_part_fpr@8px': 0.08, 'good_part_fpr@25px': 0.06, 'good_part_fpr@64px': 0.04, 'defect_images': 0, 'defect_image_recall': 0.0, 'false_defect_components_per_image(>=8px)': 0.09} good_metal_fp_rate=8e-06
+latency: {'bf16_1024_ms': 42.31, 'fp32_1024_ms': 56.93, 'end_to_end_bf16_1024_ms_median': 43.14, 'device': 'NVIDIA RTX PRO 6000 Blackwell Workstation Edition'}
+E:\PhotoCAD-SynthLab\trainers\train_aoi.py:162: DeprecationWarning: You are using the legacy TorchScript-based ONNX export. Starting in PyTorch 2.9, the new torch.export-based ONNX exporter has become the default. Learn more about the new export logic: https://docs.pytorch.org/docs/stable/onnx_export.html. For exporting control flow: https://pytorch.org/tutorials/beginner/onnx/export_control_flow_model_to_onnx_tutorial.html
+  torch.onnx.export(model.float(), torch.randn(1, 3, 1024, 1024, device=device), str(out), input_names=["image"],
+E:\PhotoCAD-SynthLab\trainers\aoi_model.py:42: TracerWarning: Converting a tensor to a Python boolean might cause the trace to be incorrect. We can't record the data flow of Python values, so this value will be treated as a constant in the future. This means that the trace might not generalize to other inputs!
+  x_in = F.pad(x, (0, pad_w, 0, pad_h), mode="reflect") if (pad_h or pad_w) else x
+E:\PhotoCAD-SynthLab\.venv\Lib\site-packages\transformers\models\dinov2\modeling_dinov2.py:62: TracerWarning: Converting a tensor to a Python boolean might cause the trace to be incorrect. We can't record the data flow of Python values, so this value will be treated as a constant in the future. This means that the trace might not generalize to other inputs!
+  if num_channels != self.num_channels:
+E:\PhotoCAD-SynthLab\.venv\Lib\site-packages\transformers\integrations\sdpa_attention.py:149: TracerWarning: Converting a tensor to a Python boolean might cause the trace to be incorrect. We can't record the data flow of Python values, so this value will be treated as a constant in the future. This means that the trace might not generalize to other inputs!
+  is_causal = q_length > 1 and attention_mask is None and is_causal
+E:\PhotoCAD-SynthLab\trainers\aoi_model.py:58: TracerWarning: Converting a tensor to a Python boolean might cause the trace to be incorrect. We can't record the data flow of Python values, so this value will be treated as a constant in the future. This means that the trace might not generalize to other inputs!
+  if pad_h or pad_w:
+onnx: {'path': 'E:\\PhotoCAD-SynthLab\\checkpoints\\aoi_v1\\metal_aoi_defect_v1.onnx', 'bytes': 362729309, 'opset': 17, 'exporter': 'torchscript (dynamo=False)', 'input': 'image float32 [N,3,1024,1024] ImageNet-normalised RGB', 'output': 'logits float32 [N,6,1024,1024]', 'export_s': 2.7, 'onnx_checker': 'ok'}
+
+=== AOI v1 FINAL ===
+{
+  "best_epoch": 23,
+  "per_class_iou": {
+    "background": 0.9928,
+    "good_metal": 0.9909,
+    "scratch": 0.7108,
+    "dent_pit": 0.8108,
+    "burr_chip": 0.7846,
+    "stain_blister": 0.958
+  },
+  "mIoU_defect4": 0.8161,
+  "instance": {
+    "scratch": {
+      "n": 79,
+      "recall@20_tol1": 0.8481,
+      "recall@50": 0.7342,
+      "recall_any_defect@20": 0.8481
+    },
+    "dent_pit": {
+      "n": 51,
+      "recall@20_tol1": 0.8627,
+      "recall@50": 0.7647,
+      "recall_any_defect@20": 0.8824
+    },
+    "burr_chip": {
+      "n": 36,
+      "recall@20_tol1": 0.6944,
+      "recall@50": 0.6389,
+      "recall_any_defect@20": 0.7778
+    },
+    "stain_blister": {
+      "n": 44,
+      "recall@20_tol1": 0.8636,
+      "recall@50": 0.8409,
+      "recall_any_defect@20": 0.9545
+    }
+  },
+  "image_level": {
+    "good_images": 19,
+    "good_part_fpr@8px": 0.1579,
+    "good_part_fpr@25px": 0.0526,
+    "good_part_fpr@64px": 0.0,
+    "defect_images": 131,
+    "defect_image_recall": 0.9389,
+    "false_defect_components_per_image(>=8px)": 0.1067
+  },
+  "good_metal_fp_rate": 0.000526,
+  "latency": {
+    "bf16_1024_ms": 42.31,
+    "fp32_1024_ms": 56.93,
+    "end_to_end_bf16_1024_ms_median": 43.14,
+    "device": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+  }
+}

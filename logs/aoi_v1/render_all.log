@@ -1,0 +1,249 @@
+
+##### train [0,400) attempt 1 23:17:20
+[gpu0_locked] resource=gpu0_train label=synthlab_aoi_v1 wait=7200s CUDA_VISIBLE_DEVICES=0 :: recipes_geom/step_aoi_defect/generate.py --split train --start 0 --end 400 --workers 14
+jitc_llvm_init(): LLVM API initialization failed ..
+=== aoi_v1 train [0,400) todo=400 (done 0) ===
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+Traceback (most recent call last):
+  File "E:\PhotoCAD-SynthLab\recipes_geom\step_aoi_defect\generate.py", line 367, in <module>
+    main()
+  File "E:\PhotoCAD-SynthLab\recipes_geom\step_aoi_defect\generate.py", line 363, in main
+    render_range(a.split, a.start, a.end, a.workers)
+  File "E:\PhotoCAD-SynthLab\recipes_geom\step_aoi_defect\generate.py", line 135, in render_range
+    peak = run_jobs(jobs, *dirs, split, _on, workers=workers, total=end - start)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\PhotoCAD-SynthLab\recipes_geom\step_aoi_defect\generate.py", line 86, in run_jobs
+    hdr, depth, mask, inst, rmeta = render_spec_gpu(spec, resolution=1024, spp=spp)
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\PhotoCAD-SynthLab\studio_render\renderer.py", line 128, in render_spec_gpu
+    b = texdefect_bsdf(clean, metal, spec["texdefects"][mat["tex"]])
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\PhotoCAD-SynthLab\studio_render\renderer.py", line 63, in texdefect_bsdf
+    return mi.load_dict({"type": "blendbsdf", "weight": _bmp(td["w"], tf, True), "bsdf_0": clean, "bsdf_1": defect})
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: [parser.cpp:1720] At dictionary node "bsdf_1.bsdf": failed to instantiate bsdf plugin of type "roughconductor": [SRGBReflectanceSpectrum] Invalid RGB reflectance value [0.965143, 1.00398, 0.980927], must be in the range [0, 1]!
+##### train [0,400) exit=1 in 0.3 min
+
+##### train [0,400) attempt 2 23:17:39
+[gpu0_locked] resource=gpu0_train label=synthlab_aoi_v1 wait=7200s CUDA_VISIBLE_DEVICES=0 :: recipes_geom/step_aoi_defect/generate.py --split train --start 0 --end 400 --workers 14
+jitc_llvm_init(): LLVM API initialization failed ..
+=== aoi_v1 train [0,400) todo=400 (done 0) ===
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+Traceback (most recent call last):
+  File "E:\PhotoCAD-SynthLab\recipes_geom\step_aoi_defect\generate.py", line 367, in <module>
+    main()
+  File "E:\PhotoCAD-SynthLab\recipes_geom\step_aoi_defect\generate.py", line 363, in main
+    render_range(a.split, a.start, a.end, a.workers)
+  File "E:\PhotoCAD-SynthLab\recipes_geom\step_aoi_defect\generate.py", line 135, in render_range
+    peak = run_jobs(jobs, *dirs, split, _on, workers=workers, total=end - start)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\PhotoCAD-SynthLab\recipes_geom\step_aoi_defect\generate.py", line 86, in run_jobs
+    hdr, depth, mask, inst, rmeta = render_spec_gpu(spec, resolution=1024, spp=spp)
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\PhotoCAD-SynthLab\studio_render\renderer.py", line 128, in render_spec_gpu
+    b = texdefect_bsdf(clean, metal, spec["texdefects"][mat["tex"]])
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\PhotoCAD-SynthLab\studio_render\renderer.py", line 63, in texdefect_bsdf
+    return mi.load_dict({"type": "blendbsdf", "weight": _bmp(td["w"], tf, True), "bsdf_0": clean, "bsdf_1": defect})
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: [parser.cpp:1720] At dictionary node "bsdf_1.bsdf": failed to instantiate bsdf plugin of type "roughconductor": [SRGBReflectanceSpectrum] Invalid RGB reflectance value [0.965143, 1.00398, 0.980927], must be in the range [0, 1]!
+##### train [0,400) exit=1 in 0.3 min
+
+##### train [0,400) attempt 3 23:17:58
+[gpu0_locked] resource=gpu0_train label=synthlab_aoi_v1 wait=7200s CUDA_VISIBLE_DEVICES=0 :: recipes_geom/step_aoi_defect/generate.py --split train --start 0 --end 400 --workers 14
+jitc_llvm_init(): LLVM API initialization failed ..
+=== aoi_v1 train [0,400) todo=400 (done 0) ===
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+Traceback (most recent call last):
+  File "E:\PhotoCAD-SynthLab\recipes_geom\step_aoi_defect\generate.py", line 367, in <module>
+    main()
+  File "E:\PhotoCAD-SynthLab\recipes_geom\step_aoi_defect\generate.py", line 363, in main
+    render_range(a.split, a.start, a.end, a.workers)
+  File "E:\PhotoCAD-SynthLab\recipes_geom\step_aoi_defect\generate.py", line 135, in render_range
+    peak = run_jobs(jobs, *dirs, split, _on, workers=workers, total=end - start)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\PhotoCAD-SynthLab\recipes_geom\step_aoi_defect\generate.py", line 86, in run_jobs
+    hdr, depth, mask, inst, rmeta = render_spec_gpu(spec, resolution=1024, spp=spp)
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\PhotoCAD-SynthLab\studio_render\renderer.py", line 128, in render_spec_gpu
+    b = texdefect_bsdf(clean, metal, spec["texdefects"][mat["tex"]])
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\PhotoCAD-SynthLab\studio_render\renderer.py", line 63, in texdefect_bsdf
+    return mi.load_dict({"type": "blendbsdf", "weight": _bmp(td["w"], tf, True), "bsdf_0": clean, "bsdf_1": defect})
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: [parser.cpp:1720] At dictionary node "bsdf_1.bsdf": failed to instantiate bsdf plugin of type "roughconductor": [SRGBReflectanceSpectrum] Invalid RGB reflectance value [0.965143, 1.00398, 0.980927], must be in the range [0, 1]!
+##### train [0,400) exit=1 in 0.3 min
+FATAL chunk train [0,400) failed rc=1
+
+##### train [0,400) attempt 1 23:18:51
+[gpu0_locked] resource=gpu0_train label=synthlab_aoi_v1 wait=7200s CUDA_VISIBLE_DEVICES=0 :: recipes_geom/step_aoi_defect/generate.py --split train --start 0 --end 400 --workers 14
+jitc_llvm_init(): LLVM API initialization failed ..
+=== aoi_v1 train [0,400) todo=400 (done 0) ===
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+[train] 25/400 | 0.79 img/s | ETA 7.9 min | GPU0 8696/97887 MiB
+[train] 50/400 | 0.91 img/s | ETA 6.4 min | GPU0 8790/97887 MiB
+[train] 75/400 | 0.97 img/s | ETA 5.6 min | GPU0 9140/97887 MiB
+[train] 100/400 | 1.01 img/s | ETA 4.9 min | GPU0 9202/97887 MiB
+[train] 125/400 | 1.04 img/s | ETA 4.4 min | GPU0 8976/97887 MiB
+[train] 150/400 | 1.07 img/s | ETA 3.9 min | GPU0 9036/97887 MiB
+[train] 175/400 | 1.08 img/s | ETA 3.5 min | GPU0 9068/97887 MiB
+[train] 200/400 | 1.10 img/s | ETA 3.0 min | GPU0 9162/97887 MiB
+[train] 225/400 | 1.10 img/s | ETA 2.6 min | GPU0 9224/97887 MiB
+[train] 250/400 | 1.12 img/s | ETA 2.2 min | GPU0 9288/97887 MiB
+[train] 275/400 | 1.12 img/s | ETA 1.9 min | GPU0 9350/97887 MiB
+[train] 300/400 | 1.14 img/s | ETA 1.5 min | GPU0 9670/97887 MiB
+[train] 325/400 | 1.14 img/s | ETA 1.1 min | GPU0 9476/97887 MiB
+[train] 350/400 | 1.14 img/s | ETA 0.7 min | GPU0 9572/97887 MiB
+[train] 375/400 | 1.14 img/s | ETA 0.4 min | GPU0 9668/97887 MiB
+[train] 400/400 | 1.15 img/s | ETA 0.0 min | GPU0 9730/97887 MiB
+=== chunk done: train [0,400) peak GPU0 9730 MiB ===
+##### train [0,400) exit=0 in 5.9 min
+
+##### train [400,800) attempt 1 23:24:42
+[gpu0_locked] resource=gpu0_train label=synthlab_aoi_v1 wait=7200s CUDA_VISIBLE_DEVICES=0 :: recipes_geom/step_aoi_defect/generate.py --split train --start 400 --end 800 --workers 14
+jitc_llvm_init(): LLVM API initialization failed ..
+=== aoi_v1 train [400,800) todo=400 (done 0) ===
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+[train] 25/400 | 0.72 img/s | ETA 8.6 min | GPU0 8696/97887 MiB
+[train] 50/400 | 0.91 img/s | ETA 6.4 min | GPU0 8756/97887 MiB
+[train] 75/400 | 1.01 img/s | ETA 5.4 min | GPU0 8818/97887 MiB
+[train] 100/400 | 1.04 img/s | ETA 4.8 min | GPU0 8880/97887 MiB
+[train] 125/400 | 1.03 img/s | ETA 4.5 min | GPU0 9262/97887 MiB
+[train] 150/400 | 1.04 img/s | ETA 4.0 min | GPU0 9324/97887 MiB
+[train] 175/400 | 1.05 img/s | ETA 3.6 min | GPU0 9100/97887 MiB
+[train] 200/400 | 1.06 img/s | ETA 3.2 min | GPU0 9192/97887 MiB
+[train] 225/400 | 1.08 img/s | ETA 2.7 min | GPU0 9256/97887 MiB
+[train] 250/400 | 1.07 img/s | ETA 2.3 min | GPU0 9320/97887 MiB
+[train] 275/400 | 1.07 img/s | ETA 2.0 min | GPU0 9352/97887 MiB
+[train] 300/400 | 1.08 img/s | ETA 1.5 min | GPU0 9414/97887 MiB
+[train] 325/400 | 1.10 img/s | ETA 1.1 min | GPU0 9001/97887 MiB
+[train] 350/400 | 1.10 img/s | ETA 0.8 min | GPU0 9063/97887 MiB
+[train] 375/400 | 1.11 img/s | ETA 0.4 min | GPU0 9604/97887 MiB
+[train] 400/400 | 1.14 img/s | ETA 0.0 min | GPU0 9954/97887 MiB
+=== chunk done: train [400,800) peak GPU0 9954 MiB ===
+##### train [400,800) exit=0 in 5.9 min
+
+##### train [800,1050) attempt 1 23:30:37
+[gpu0_locked] resource=gpu0_train label=synthlab_aoi_v1 wait=7200s CUDA_VISIBLE_DEVICES=0 :: recipes_geom/step_aoi_defect/generate.py --split train --start 800 --end 1050 --workers 14
+jitc_llvm_init(): LLVM API initialization failed ..
+=== aoi_v1 train [800,1050) todo=250 (done 0) ===
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+[train] 25/250 | 0.95 img/s | ETA 3.9 min | GPU0 8694/97887 MiB
+[train] 50/250 | 1.11 img/s | ETA 3.0 min | GPU0 8756/97887 MiB
+[train] 75/250 | 1.20 img/s | ETA 2.4 min | GPU0 8818/97887 MiB
+[train] 100/250 | 1.25 img/s | ETA 2.0 min | GPU0 8944/97887 MiB
+[train] 125/250 | 1.26 img/s | ETA 1.7 min | GPU0 8974/97887 MiB
+[train] 150/250 | 1.24 img/s | ETA 1.3 min | GPU0 9034/97887 MiB
+[train] 175/250 | 1.20 img/s | ETA 1.0 min | GPU0 9098/97887 MiB
+[train] 200/250 | 1.16 img/s | ETA 0.7 min | GPU0 9416/97887 MiB
+[train] 225/250 | 1.15 img/s | ETA 0.4 min | GPU0 9480/97887 MiB
+[train] 250/250 | 1.14 img/s | ETA 0.0 min | GPU0 9544/97887 MiB
+=== chunk done: train [800,1050) peak GPU0 9544 MiB ===
+##### train [800,1050) exit=0 in 3.7 min
+
+##### val [0,150) attempt 1 23:34:19
+[gpu0_locked] resource=gpu0_train label=synthlab_aoi_v1 wait=7200s CUDA_VISIBLE_DEVICES=0 :: recipes_geom/step_aoi_defect/generate.py --split val --start 0 --end 150 --workers 14
+jitc_llvm_init(): LLVM API initialization failed ..
+=== aoi_v1 val [0,150) todo=150 (done 0) ===
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+[val] 25/150 | 0.65 img/s | ETA 3.2 min | GPU0 8696/97887 MiB
+[val] 50/150 | 0.77 img/s | ETA 2.2 min | GPU0 8886/97887 MiB
+[val] 75/150 | 0.86 img/s | ETA 1.5 min | GPU0 8884/97887 MiB
+[val] 100/150 | 0.96 img/s | ETA 0.9 min | GPU0 8946/97887 MiB
+[val] 125/150 | 0.96 img/s | ETA 0.4 min | GPU0 9264/97887 MiB
+[val] 150/150 | 0.98 img/s | ETA 0.0 min | GPU0 9358/97887 MiB
+=== chunk done: val [0,150) peak GPU0 9358 MiB ===
+##### val [0,150) exit=0 in 2.6 min
+
+ALL CHUNKS DONE in 18.0 min

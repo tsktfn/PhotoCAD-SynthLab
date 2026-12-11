@@ -1,0 +1,25 @@
+{
+  "name": "diecast_bracket_03",
+  "source": "procedural_step/diecast_bracket_03.stp",
+  "n_verts": 2298,
+  "n_tris": 2700,
+  "n_brep_faces": 39,
+  "bbox_mm": [
+    35.956,
+    18.664,
+    15.447
+  ],
+  "surface_area_mm2": 2471.23,
+  "units": "mm",
+  "frame": "XY-centred, resting on z=0",
+  "kind": "procedural",
+  "family": "diecast_bracket",
+  "params": {
+    "L": 35.956,
+    "W": 18.664,
+    "T": 4.477,
+    "Hw": 15.447
+  },
+  "ocp_log": [],
+  "mesh_s": 0.1
+}

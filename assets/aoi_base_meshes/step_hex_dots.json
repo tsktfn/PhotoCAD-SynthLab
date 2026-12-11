@@ -1,0 +1,17 @@
+{
+  "name": "step_hex_dots",
+  "source": "anti_slip_hex_dots.stp",
+  "n_verts": 259096,
+  "n_tris": 457722,
+  "n_brep_faces": 263,
+  "bbox_mm": [
+    31.0,
+    21.0,
+    3.0
+  ],
+  "surface_area_mm2": 1693.2,
+  "units": "mm",
+  "frame": "XY-centred, resting on z=0",
+  "kind": "step",
+  "mesh_s": 3.8
+}

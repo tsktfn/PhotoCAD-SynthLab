@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0",
+  "verified_sha256": true,
+  "models": {
+    "metal_aoi_defect": {
+      "latest_accepted": null,
+      "versions": {
+        "v1.0": {
+          "status": "candidate",
+          "task": "semantic segmentation (6 classes) of industrial metal-surface AOI defects",
+          "num_classes": 6,
+          "card": "model_registry/metal_aoi_defect/v1.0/model_card.json",
+          "weights": [
+            "model_registry/metal_aoi_defect/v1.0/model.onnx",
+            "checkpoints/aoi_v1/metal_aoi_defect_v1.pt"
+          ],
+          "headline": "val mIoU_defect4 0.8161 | inst recall@20 0.8172 | good-part FPR@25px 0.06 | 42.31 ms bf16",
+          "valid": true
+        }
+      }
+    },
+    "pulltab_optical": {
+      "latest_accepted": "v2.0",
+      "versions": {
+        "v1.0": {
+          "status": "accepted_with_caveats",
+          "task": "semantic segmentation (5 classes) of zipper pull-tab optical structure",
+          "num_classes": 5,
+          "card": "model_registry/pulltab_optical/v1.0/model_card.json",
+          "weights": [
+            "checkpoints/best_model.pt",
+            "checkpoints/best_model.onnx"
+          ],
+          "headline": "val mIoU_all5 0.9792 / fg4 0.9744 / BF1 0.9852; Gate3 conditional GO",
+          "valid": true
+        },
+        "v2.0": {
+          "status": "accepted_with_caveats",
+          "task": "semantic segmentation (5 classes) of zipper pull-tab optical structure, dirty-scene robust",
+          "num_classes": 5,
+          "card": "model_registry/pulltab_optical/v2.0/model_card.json",
+          "weights": [
+            "checkpoints/best_model_v2.pt",
+            "checkpoints/best_model_v2.onnx"
+          ],
+          "headline": "v2 val mIoU_all5 0.9755 / fg4 0.9696 / BF1 0.9777; real-photo BG FP 0 px",
+          "valid": true
+        }
+      }
+    }
+  }
+}

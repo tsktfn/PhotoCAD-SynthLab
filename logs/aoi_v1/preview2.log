@@ -1,0 +1,18 @@
+[gpu0_locked] resource=gpu0_train label=synthlab_aoi_v1 wait=7200s CUDA_VISIBLE_DEVICES=0 :: recipes_geom/step_aoi_defect/generate.py --preview --workers 14
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+[preview] 20/20 | 0.79 img/s | ETA 0.0 min | GPU0 8554/97887 MiB
+preview sheet -> E:\PhotoCAD-SynthLab\outputs\aoi_v1\aoi_20_samples_preview.jpg

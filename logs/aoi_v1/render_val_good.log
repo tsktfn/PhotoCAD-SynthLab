@@ -1,0 +1,22 @@
+[gpu0_locked] resource=gpu0_train label=synthlab_aoi_v1 wait=7200s CUDA_VISIBLE_DEVICES=0 :: recipes_geom/step_aoi_defect/generate.py --split val_good --start 0 --end 100 --workers 14
+jitc_llvm_init(): LLVM API initialization failed ..
+=== aoi_v1 val_good [0,100) todo=100 (done 0) ===
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+jitc_llvm_init(): LLVM API initialization failed ..
+[val_good] 25/100 | 1.45 img/s | ETA 0.9 min | GPU0 8500/97887 MiB
+[val_good] 50/100 | 1.71 img/s | ETA 0.5 min | GPU0 8558/97887 MiB
+[val_good] 75/100 | 1.85 img/s | ETA 0.2 min | GPU0 8618/97887 MiB
+[val_good] 100/100 | 1.89 img/s | ETA 0.0 min | GPU0 8676/97887 MiB
+=== chunk done: val_good [0,100) peak GPU0 8676 MiB ===

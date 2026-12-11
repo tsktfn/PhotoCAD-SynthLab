@@ -1,0 +1,193 @@
+{
+  "dataset": "aoi_v1",
+  "classes": [
+    "background",
+    "good_metal",
+    "scratch",
+    "dent_pit",
+    "burr_chip",
+    "stain_blister"
+  ],
+  "resolution": [
+    1024,
+    1024
+  ],
+  "splits": {
+    "train": {
+      "n_images": 1050,
+      "good_images(no visible defect)": 191,
+      "images_with_class": {
+        "scratch": 360,
+        "dent_pit": 313,
+        "burr_chip": 278,
+        "stain_blister": 276
+      },
+      "visible_instances_by_class": {
+        "burr_chip": 313,
+        "scratch": 418,
+        "dent_pit": 358,
+        "stain_blister": 313
+      },
+      "tiny_instances(<64px)_by_class": {
+        "dent_pit": 69,
+        "burr_chip": 79,
+        "scratch": 40,
+        "stain_blister": 22
+      },
+      "placed_instances_by_subtype": {
+        "chip": 273,
+        "blister": 143,
+        "burr": 169,
+        "scratch": 543,
+        "dent": 196,
+        "pinhole_pits": 270,
+        "stain": 256
+      },
+      "pixel_fraction": {
+        "background": 0.5086430340721494,
+        "good_metal": 0.4866937283107213,
+        "scratch": 0.0004157756623767671,
+        "dent_pit": 0.0005944742475237165,
+        "burr_chip": 0.0005491501944405692,
+        "stain_blister": 0.0031038375127883187
+      },
+      "camera_modes": {
+        "closeup": 512,
+        "full": 378,
+        "oblique": 160
+      },
+      "base_kinds": {
+        "step": 538,
+        "procedural": 512
+      },
+      "bases": {
+        "step_arc_ribs": 123,
+        "step_diamond_knurl": 141,
+        "diecast_bracket_04": 20,
+        "step_ykk_u50": 129,
+        "cnc_stepped_block_03": 29,
+        "cnc_flange_plate_03": 27,
+        "cnc_stepped_block_04": 37,
+        "turned_hub_03": 26,
+        "cnc_flange_plate_02": 23,
+        "step_hex_dots": 145,
+        "turned_hub_00": 35,
+        "cnc_stepped_block_01": 28,
+        "cnc_flange_plate_01": 20,
+        "diecast_bracket_01": 19,
+        "turned_hub_02": 24,
+        "diecast_bracket_02": 24,
+        "cnc_flange_plate_04": 34,
+        "cnc_stepped_block_02": 23,
+        "cnc_flange_plate_00": 25,
+        "cnc_stepped_block_00": 19,
+        "turned_hub_01": 24,
+        "turned_hub_04": 23,
+        "diecast_bracket_00": 30,
+        "diecast_bracket_03": 22
+      },
+      "finishes": {
+        "brushed": 471,
+        "electroplated": 500,
+        "matte": 79
+      },
+      "backgrounds": {
+        "conveyor": 331,
+        "board": 155,
+        "bench": 253,
+        "wood": 228,
+        "board_bright": 83
+      },
+      "mean_render_s": 0.7924714285714286,
+      "mean_cpu_prep_s": 2.653197142857143
+    },
+    "val": {
+      "n_images": 150,
+      "good_images(no visible defect)": 19,
+      "images_with_class": {
+        "scratch": 68,
+        "dent_pit": 42,
+        "burr_chip": 33,
+        "stain_blister": 41
+      },
+      "visible_instances_by_class": {
+        "dent_pit": 51,
+        "stain_blister": 44,
+        "burr_chip": 36,
+        "scratch": 79
+      },
+      "tiny_instances(<64px)_by_class": {
+        "dent_pit": 14,
+        "burr_chip": 10,
+        "scratch": 12,
+        "stain_blister": 2
+      },
+      "placed_instances_by_subtype": {
+        "dent": 32,
+        "blister": 23,
+        "chip": 33,
+        "stain": 35,
+        "burr": 15,
+        "pinhole_pits": 42,
+        "scratch": 101
+      },
+      "pixel_fraction": {
+        "background": 0.5304438018798828,
+        "good_metal": 0.46531253814697265,
+        "scratch": 0.00066131591796875,
+        "dent_pit": 0.0004241307576497396,
+        "burr_chip": 0.0002546564737955729,
+        "stain_blister": 0.0029035568237304687
+      },
+      "camera_modes": {
+        "oblique": 33,
+        "full": 48,
+        "closeup": 69
+      },
+      "base_kinds": {
+        "procedural": 78,
+        "step": 72
+      },
+      "bases": {
+        "turned_hub_02": 3,
+        "cnc_stepped_block_04": 3,
+        "turned_hub_04": 4,
+        "step_ykk_u50": 16,
+        "cnc_stepped_block_03": 3,
+        "step_diamond_knurl": 19,
+        "diecast_bracket_04": 5,
+        "turned_hub_03": 4,
+        "step_hex_dots": 21,
+        "diecast_bracket_03": 7,
+        "step_arc_ribs": 16,
+        "cnc_flange_plate_03": 2,
+        "diecast_bracket_01": 7,
+        "turned_hub_01": 4,
+        "diecast_bracket_02": 2,
+        "turned_hub_00": 4,
+        "cnc_stepped_block_01": 5,
+        "diecast_bracket_00": 7,
+        "cnc_stepped_block_02": 3,
+        "cnc_flange_plate_00": 3,
+        "cnc_flange_plate_04": 2,
+        "cnc_flange_plate_02": 5,
+        "cnc_flange_plate_01": 3,
+        "cnc_stepped_block_00": 2
+      },
+      "finishes": {
+        "electroplated": 69,
+        "brushed": 69,
+        "matte": 12
+      },
+      "backgrounds": {
+        "conveyor": 52,
+        "wood": 27,
+        "bench": 41,
+        "board": 24,
+        "board_bright": 6
+      },
+      "mean_render_s": 0.8901933333333333,
+      "mean_cpu_prep_s": 3.44616
+    }
+  }
+}

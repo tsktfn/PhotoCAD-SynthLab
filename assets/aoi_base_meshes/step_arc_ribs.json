@@ -1,0 +1,17 @@
+{
+  "name": "step_arc_ribs",
+  "source": "anti_slip_arc_ribs.stp",
+  "n_verts": 64453,
+  "n_tris": 112372,
+  "n_brep_faces": 141,
+  "bbox_mm": [
+    39.0,
+    21.0,
+    3.0
+  ],
+  "surface_area_mm2": 2180.14,
+  "units": "mm",
+  "frame": "XY-centred, resting on z=0",
+  "kind": "step",
+  "mesh_s": 0.6
+}

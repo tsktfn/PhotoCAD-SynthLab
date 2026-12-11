@@ -1,0 +1,35 @@
+recipe: pulltab_optical
+recipe_version: v1
+layer_1_geometry:
+  source: U50 pull-tab CAD (Creo STEP) meshed in src/
+  code:
+  - src/render_scene.py
+  - src/textures.py
+layer_2_render:
+  engine: Mitsuba 3.9.1 cuda_ad_rgb (OptiX, GPU 0)
+  resolution:
+  - 1024
+  - 1024
+  spp: 128
+  max_depth: 6
+  truth: exact GPU primary-ray class masks
+  post: dirty camera (src/render_scene._apply_dirty_camera_postprocess)
+generator: scripts/generate_dataset_2000.py
+seeds:
+  train: 100_000 + 31 i
+  val: 900_000 + 37 i
+dataset:
+  path: data/synth_2000
+  train: 1800
+  val: 200
+  hard_rule: metal_clipped_pct >= 5.0 OR cam_tilt_deg >= 25.0
+layer_3_train:
+  script: scripts/train_gate2.py
+  loss: 0.55 boundary-weighted focal CE + 0.45 soft Dice (src/metrics.IndustrialMetalSegLoss)
+  input: 672 crops / 1022 eval
+  epochs: 28
+  best_epoch: 24
+layer_4_gates:
+  gate1: scripts/run_gate1.py -> outputs/gate1
+  gate2: outputs/gate2/gate2_val_metrics.json
+  gate3: scripts/run_gate3_blind_test.py -> outputs/gate3

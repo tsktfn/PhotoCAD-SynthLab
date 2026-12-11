@@ -1,0 +1,17 @@
+{
+  "name": "step_ykk_u50",
+  "source": "ykk_u50_v2-creo12_4.stp",
+  "n_verts": 64181,
+  "n_tris": 101088,
+  "n_brep_faces": 570,
+  "bbox_mm": [
+    8.0,
+    21.598,
+    2.25
+  ],
+  "surface_area_mm2": 340.85,
+  "units": "mm",
+  "frame": "XY-centred, resting on z=0",
+  "kind": "step",
+  "mesh_s": 0.9
+}

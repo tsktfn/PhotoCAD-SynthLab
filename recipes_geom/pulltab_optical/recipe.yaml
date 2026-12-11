@@ -1,0 +1,32 @@
+recipe: pulltab_optical
+status: accepted (v1.0, v2.0) - legacy code registered in place, frozen
+classes: [background, metal_body, see_through_hole, rail_bevel_slope, frosted_recess]
+frozen_paths:   # loaded read-only by other services: never move, delete or rewrite
+  - src/seg_model.py
+  - checkpoints/best_model.pt
+  - checkpoints/best_model.onnx
+  - checkpoints/best_model_v2.pt
+  - checkpoints/best_model_v2.onnx
+  - data/synth_2000/
+  - datasets/v2/
+  - outputs/gate1/
+  - outputs/gate2/
+  - outputs/gate3/
+  - outputs/v2/
+versions:
+  v1.0:
+    geometry: [src/gen_mesh.py, src/cpu_assets.py]
+    render: [src/render_scene.py, src/textures.py]
+    generator: scripts/generate_dataset_2000.py
+    dataset: data/synth_2000          # 1,800 train / 200 val
+    trainer: scripts/train_gate2.py
+    gates: [scripts/run_gate1.py, outputs/gate2/gate2_val_metrics.json, scripts/run_gate3_blind_test.py]
+    registry: model_registry/pulltab_optical/v1.0/model_card.json
+  v2.0:
+    geometry: [src/v2_assets.py]
+    render: [src/render_v2.py, src/textures_v2.py]
+    generator: scripts/generate_dataset_v2.py
+    dataset: datasets/v2              # 2,150 train / 250 val
+    trainer: [scripts/train_v2.py, scripts/export_v2_onnx.py]
+    gates: [outputs/v2/v2_20_samples_preview.jpg, outputs/v2/v2_val_metrics.json, scripts/run_v2_blind_compare.py]
+    registry: model_registry/pulltab_optical/v2.0/model_card.json

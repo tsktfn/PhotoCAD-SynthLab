@@ -1,0 +1,7 @@
+[gpu0_locked] resource=gpu0_train label=synthlab_aoi_v1 wait=7200s CUDA_VISIBLE_DEVICES=0 :: trainers/train_aoi.py --smoke
+GPU 0: NVIDIA RTX PRO 6000 Blackwell Workstation Edition
+train=40 val=8 crop=672 batch=10 epochs=2
+warm start: copied 271 tensors from best_model_v2.pt (epoch 17); fresh: ['classifier.bias', 'classifier.weight', 'full_stem.0.block.0.weight', 'full_stem.0.block.1.bias', 'full_stem.0.block.1.weight', 'full_stem.1.block.0.weight', 'full_stem.1.block.1.bias', 'full_stem.1.block.1.weight', 'fuse_s1.0.block.0.weight', 'fuse_s1.0.block.1.bias', 'fuse_s1.0.block.1.weight', 'fuse_s1.1.block.0.weight', 'fuse_s1.1.block.1.bias', 'fuse_s1.1.block.1.weight']
+Ep 01/2 (93s) loss 0.8932/0.7681 | IoU sc=0.000 pit=0.000 chip=0.000 stain=0.000 good=0.798 mIoUd4=0.000 | inst@20 scrat=0.00 dent_=0.00 burr_=0.00 stain=0.00 | goodFPR@25=0.00 falseC/img=2.50 | score=0.0000 *BEST* | VRAM 6929 MiB
+Ep 02/2 (3s) loss 0.7028/0.6595 | IoU sc=0.000 pit=0.000 chip=0.000 stain=0.000 good=0.676 mIoUd4=0.000 | inst@20 scrat=0.00 dent_=0.00 burr_=0.00 stain=0.00 | goodFPR@25=0.00 falseC/img=3.62 | score=0.0000 | VRAM 29715 MiB
+SMOKE OK (1.6 min, peak 29715 MiB)

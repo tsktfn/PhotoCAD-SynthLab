@@ -1,0 +1,24 @@
+{
+  "name": "cnc_stepped_block_04",
+  "source": "procedural_step/cnc_stepped_block_04.stp",
+  "n_verts": 1358,
+  "n_tris": 1328,
+  "n_brep_faces": 21,
+  "bbox_mm": [
+    36.259,
+    20.208,
+    10.061
+  ],
+  "surface_area_mm2": 2837.08,
+  "units": "mm",
+  "frame": "XY-centred, resting on z=0",
+  "kind": "procedural",
+  "family": "cnc_stepped_block",
+  "params": {
+    "L": 36.259,
+    "W": 20.208,
+    "H": 10.061
+  },
+  "ocp_log": [],
+  "mesh_s": 0.1
+}
